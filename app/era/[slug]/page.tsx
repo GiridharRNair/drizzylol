@@ -2,7 +2,7 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SearchableSongList } from "@/components/searchable-song-list";
+import { SongBrowser } from "@/components/song-browser";
 import { getEra, getEras } from "@/lib/api";
 
 export async function generateStaticParams() {
@@ -31,7 +31,7 @@ export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
             </p>
             <div className="mt-4">
                 {/* Keyed by era, so moving to another era starts with an empty search. */}
-                <SearchableSongList key={slug} tracks={era.tracks} />
+                <SongBrowser key={slug} tracks={era.tracks} />
             </div>
         </main>
     );

@@ -1,4 +1,4 @@
-import { SearchableSongList } from "@/components/searchable-song-list";
+import { SongBrowser } from "@/components/song-browser";
 import { getTracks } from "@/lib/api";
 
 export default async function Home() {
@@ -7,7 +7,7 @@ export default async function Home() {
     return (
         <main className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-10 md:px-6">
             <h1 className="sr-only">All songs</h1>
-            <SearchableSongList tracks={tracks} />
+            <SongBrowser tracks={tracks} />
         </main>
     );
 }
