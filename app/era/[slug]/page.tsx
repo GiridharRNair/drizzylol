@@ -2,6 +2,7 @@
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SearchableSongList } from "@/components/searchable-song-list";
 import { getEra, getEras } from "@/lib/api";
 
 export async function generateStaticParams() {
@@ -28,6 +29,10 @@ export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
             <p className="mt-2 text-zinc-500">
                 {era.trackCount} {era.trackCount === 1 ? "track" : "tracks"}
             </p>
+            <div className="mt-4">
+                {/* Keyed by era, so moving to another era starts with an empty search. */}
+                <SearchableSongList key={slug} tracks={era.tracks} />
+            </div>
         </main>
     );
 }
