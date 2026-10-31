@@ -117,6 +117,29 @@
     --sidebar-ring: oklch(0.556 0 0);
 }
 
+@keyframes marquee {
+    0%,
+    15% {
+        transform: translateX(0);
+    }
+    85%,
+    100% {
+        transform: translateX(var(--marquee-shift));
+    }
+}
+
+/* Slides an overflowing line (components/marquee.tsx) back and forth, pausing at each
+   end. Overflow becomes visible so the moving text isn't clipped with it; the wrapper clips.
+   !important because the line's own `truncate` would otherwise win. */
+@utility marquee-run {
+    @media (prefers-reduced-motion: no-preference) {
+        overflow: visible !important;
+        text-overflow: clip !important;
+        animation: marquee var(--marquee-duration) ease-in-out infinite
+            alternate;
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

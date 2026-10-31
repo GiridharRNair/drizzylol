@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { DownloadIcon, MusicIcon } from "lucide-react";
+import { Marquee } from "@/components/marquee";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Track } from "@/models/track";
@@ -32,7 +33,7 @@ export function SongList({ tracks }: ViewProps) {
 
 function SongTile({ track }: { track: Track }) {
     return (
-        <li className="min-w-0">
+        <li className="group/track min-w-0">
             <Cover
                 src={track.cover}
                 sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 50vw"
@@ -48,7 +49,7 @@ function SongTile({ track }: { track: Track }) {
 
 function SongRow({ track }: { track: Track }) {
     return (
-        <li className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50">
+        <li className="group/track flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50">
             <Cover
                 src={track.cover}
                 sizes="40px"
@@ -95,20 +96,23 @@ function Cover({
     );
 }
 
+// Long names slide on hover (`group/track` on the tile or row) so they can be read in full.
 function SongText({ track }: { track: Track }) {
     return (
         <div className="min-w-0 flex-1">
-            <p className="truncate text-sm">
-                {track.name}
-                {track.version && (
-                    <span className="text-muted-foreground">
-                        {" "}
-                        [{track.version}]
-                    </span>
-                )}
+            <p className="text-sm">
+                <Marquee>
+                    {track.name}
+                    {track.version && (
+                        <span className="text-muted-foreground">
+                            {" "}
+                            [{track.version}]
+                        </span>
+                    )}
+                </Marquee>
             </p>
-            <p className="truncate text-xs text-muted-foreground">
-                {track.subtitle}
+            <p className="text-xs text-muted-foreground">
+                <Marquee>{track.subtitle}</Marquee>
             </p>
         </div>
     );
