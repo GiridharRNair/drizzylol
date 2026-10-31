@@ -17,7 +17,7 @@ export async function generateMetadata({
     return { title: era ? `${era.name} Leaks` : "Era not found" };
 }
 
-export default async function EraPage({ params }: PageProps<"/eras/[slug]">) {
+export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
     const { slug } = await params;
     const era = await getEra(slug);
     if (!era) notFound();
