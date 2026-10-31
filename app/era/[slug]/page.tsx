@@ -11,7 +11,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
     params,
-}: PageProps<"/eras/[slug]">): Promise<Metadata> {
+}: PageProps<"/era/[slug]">): Promise<Metadata> {
     const { slug } = await params;
     const era = await getEra(slug);
     return { title: era ? `${era.name} Leaks` : "Era not found" };
