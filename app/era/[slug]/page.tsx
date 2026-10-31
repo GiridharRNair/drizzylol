@@ -1,5 +1,4 @@
-// TODO: `params` or `searchParams` accessed outside of `<Suspense>` may prevent the navigation from being instant, leading to a slower user experience.
-
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SongBrowser } from "@/components/song-browser";
@@ -18,13 +17,27 @@ export async function generateMetadata({
     return { title: era ? `${era.name} Leaks` : "Era not found" };
 }
 
-export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
+// The page itself reads no URL data, so a client navigation can show it the moment
+// the link is clicked; everything that needs the slug streams in under Suspense.
+// Trade-off: an unknown slug's not-found page now arrives with a 200 status (plus a
+// noindex tag) instead of a 404, because the response has started streaming.
+export default function EraPage({ params }: PageProps<"/era/[slug]">) {
+    return (
+        <main className="mx-auto w-full max-w-3xl px-6 py-16">
+            <Suspense fallback={<EraHeaderSkeleton />}>
+                <Era params={params} />
+            </Suspense>
+        </main>
+    );
+}
+
+async function Era({ params }: Pick<PageProps<"/era/[slug]">, "params">) {
     const { slug } = await params;
     const era = await getEra(slug);
     if (!era) notFound();
 
     return (
-        <main className="mx-auto w-full max-w-3xl px-6 py-16">
+        <>
             <h1 className="mt-4 text-3xl font-semibold">{era.name}</h1>
             <p className="mt-2 text-zinc-500">
                 {era.trackCount} {era.trackCount === 1 ? "track" : "tracks"}
@@ -33,6 +46,15 @@ export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
                 {/* Keyed by era, so moving to another era starts with an empty search. */}
                 <SongBrowser key={slug} tracks={era.tracks} />
             </div>
-        </main>
+        </>
+    );
+}
+
+function EraHeaderSkeleton() {
+    return (
+        <div aria-hidden className="animate-pulse">
+            <div className="mt-4 h-9 w-48 rounded-md bg-muted" />
+            <div className="mt-2 h-6 w-20 rounded-md bg-muted" />
+        </div>
     );
 }
