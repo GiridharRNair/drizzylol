@@ -19,3 +19,13 @@ export type Track = {
     stream: string;
     download: string;
 };
+
+export type ArtistOption = {
+    name: string;
+    count: number;
+};
+
+export type TrackList = {
+    tracks: Track[];
+    artists: ArtistOption[];
+};
