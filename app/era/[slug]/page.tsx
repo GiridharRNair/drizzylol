@@ -24,7 +24,7 @@ export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
 
     return (
         <main className="mx-auto w-full max-w-3xl px-6 py-16">
-           <h1 className="mt-4 text-3xl font-semibold">{era.name}</h1>
+            <h1 className="mt-4 text-3xl font-semibold">{era.name}</h1>
             <p className="mt-2 text-zinc-500">
                 {era.trackCount} {era.trackCount === 1 ? "track" : "tracks"}
             </p>
