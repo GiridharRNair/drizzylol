@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next"
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                         </SidebarProvider>
                     </PlayerProvider>
                 </TooltipProvider>
+                <Analytics />
             </body>
         </html>
     );
