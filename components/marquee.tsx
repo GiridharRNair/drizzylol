@@ -28,9 +28,11 @@ export function Marquee({ children, always = false }: MarqueeProps) {
         if (!outer || !text) return;
         // Fractional widths, not scrollWidth: scrollWidth rounds, so a line cut off by
         // under a pixel or two still shows an ellipsis but would never scroll.
-        const range = document.createRange();
-        range.selectNodeContents(text);
         const measure = () => {
+            // A fresh range each time: a kept one collapses to nothing when React moves the
+            // song in the DOM (search reorders results), and would then measure 0px.
+            const range = document.createRange();
+            range.selectNodeContents(text);
             const overflow =
                 range.getBoundingClientRect().width -
                 outer.getBoundingClientRect().width;
