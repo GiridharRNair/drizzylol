@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { LayoutGridIcon, ListIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
