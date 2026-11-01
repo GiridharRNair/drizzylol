@@ -17,13 +17,9 @@ import {
     SidebarTrigger,
     useSidebar,
 } from "@/components/ui/sidebar";
+import { eraImage } from "@/lib/era-image";
 import { cn } from "@/lib/utils";
 import type { EraSummary } from "@/models/era";
-
-// Era artwork lives in public/, named by slug.
-function eraImage(slug: string) {
-    return `/${slug}.webp`;
-}
 
 // Each link starts with a 36px square (cover or icon) that grows to fill the whole 40px
 // button when the sidebar collapses to icons (the 56px strip set in app/layout.tsx, less

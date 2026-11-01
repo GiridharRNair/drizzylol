@@ -11,9 +11,11 @@ import type { Track } from "@/models/track";
 export function SearchableSongList({
     tracks,
     initialView,
+    header,
 }: {
     tracks: Track[];
     initialView: View;
+    header?: React.ReactNode;
 }) {
     const [query, setQuery] = useState("");
     const shown = useSearchResults(tracks, query);
@@ -32,6 +34,7 @@ export function SearchableSongList({
                 <SearchField value={query} onChange={setQuery} />
                 <ViewToggle view={view} onChange={setView} />
             </div>
+            {header}
             {shown.length > 0 ? (
                 <Songs tracks={shown} />
             ) : (
