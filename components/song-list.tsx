@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
-import { DownloadIcon, MusicIcon } from "lucide-react";
+import { DownloadIcon, MusicIcon, PauseIcon, PlayIcon } from "lucide-react";
 import { Marquee } from "@/components/marquee";
+import { usePlayer } from "@/components/player-provider";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Track } from "@/models/track";
@@ -46,17 +49,38 @@ export function SongList({ tracks }: ViewProps) {
 
 type ItemProps = { track: Track; eager: boolean };
 
+type PlayState = "playing" | "paused" | null;
+
+// Whether this is the player's song, and if so whether it's playing.
+function usePlayState(track: Track): PlayState {
+    const player = usePlayer();
+    if (player.track?.id !== track.id) return null;
+    return player.playing ? "playing" : "paused";
+}
+
 function SongTile({ track, eager }: ItemProps) {
+    const { play } = usePlayer();
+    const state = usePlayState(track);
+
     return (
         <li className="group/track min-w-0">
-            <Cover
-                src={track.cover}
-                eager={eager}
-                sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 50vw"
-                className="aspect-square w-full rounded-md"
-            />
+            <button
+                type="button"
+                onClick={() => play(track)}
+                aria-label={`${state === "playing" ? "Pause" : "Play"} ${track.title}`}
+                className="group/play block w-full rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+                <Cover
+                    src={track.cover}
+                    eager={eager}
+                    sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 50vw"
+                    className="aspect-square w-full rounded-md"
+                >
+                    <PlayOverlay state={state} className="size-8" />
+                </Cover>
+            </button>
             <div className="mt-2 flex items-start gap-1">
-                <SongText track={track} />
+                <SongText track={track} current={state !== null} />
                 <DownloadLink track={track} />
             </div>
         </li>
@@ -64,36 +88,56 @@ function SongTile({ track, eager }: ItemProps) {
 }
 
 function SongRow({ track, eager }: ItemProps) {
+    const { play } = usePlayer();
+    const state = usePlayState(track);
+
     return (
-        <li className="group/track flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50">
-            <Cover
-                src={track.cover}
-                eager={eager}
-                sizes="40px"
-                className="size-10 shrink-0 rounded-sm"
-            />
-            <SongText track={track} />
-            <span className="hidden w-12 text-sm text-muted-foreground tabular-nums md:block">
-                {track.date?.slice(0, 4)}
-            </span>
-            <span className="hidden w-12 text-right text-sm text-muted-foreground tabular-nums sm:block">
-                {track.duration}
-            </span>
+        <li
+            className={cn(
+                "group/track flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50",
+                state && "bg-muted/60 hover:bg-muted/60",
+            )}
+        >
+            {/* The whole row except the download link plays, so it's an easy target on phones. */}
+            <button
+                type="button"
+                onClick={() => play(track)}
+                aria-label={`${state === "playing" ? "Pause" : "Play"} ${track.title}`}
+                className="group/play flex min-w-0 flex-1 items-center gap-3 rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+                <Cover
+                    src={track.cover}
+                    eager={eager}
+                    sizes="40px"
+                    className="size-10 shrink-0 rounded-sm"
+                >
+                    <PlayOverlay state={state} />
+                </Cover>
+                <SongText track={track} current={state !== null} />
+                <span className="hidden w-12 text-sm text-muted-foreground tabular-nums md:block">
+                    {track.date?.slice(0, 4)}
+                </span>
+                <span className="hidden w-12 text-right text-sm text-muted-foreground tabular-nums sm:block">
+                    {track.duration}
+                </span>
+            </button>
             <DownloadLink track={track} />
         </li>
     );
 }
 
-function Cover({
+export function Cover({
     src,
     sizes,
     eager,
     className,
+    children,
 }: {
     src: string | null;
     sizes: string;
     eager: boolean;
     className?: string;
+    children?: React.ReactNode;
 }) {
     return (
         <div className={cn("relative overflow-hidden bg-muted", className)}>
@@ -112,16 +156,45 @@ function Cover({
                     strokeWidth={1}
                 />
             )}
+            {children}
         </div>
     );
 }
 
-// Long names slide on hover (`group/track` on the tile or row) so they can be read in full.
-function SongText({ track }: { track: Track }) {
+// Shown on hover, and always on the current song so it's clear which one is playing.
+function PlayOverlay({
+    state,
+    className,
+}: {
+    state: PlayState;
+    className?: string;
+}) {
+    const Icon = state === "playing" ? PauseIcon : PlayIcon;
+    return (
+        <div
+            className={cn(
+                "absolute inset-0 flex items-center justify-center bg-black/25 text-white transition-opacity",
+                state
+                    ? "opacity-100"
+                    : "opacity-0 group-hover/play:opacity-100 group-focus-visible/play:opacity-100",
+            )}
+        >
+            <Icon
+                className={cn("size-4", className)}
+                fill="currentColor"
+                strokeWidth={0}
+            />
+        </div>
+    );
+}
+
+// Long names slide on hover (`group/track` on the tile or row), and always for the current
+// song, so they can be read in full (phones have no hover).
+function SongText({ track, current }: { track: Track; current: boolean }) {
     return (
         <div className="min-w-0 flex-1">
             <p className="text-sm">
-                <Marquee>
+                <Marquee always={current}>
                     {track.name}
                     {track.version && (
                         <span className="text-muted-foreground">
@@ -132,7 +205,7 @@ function SongText({ track }: { track: Track }) {
                 </Marquee>
             </p>
             <p className="text-xs text-muted-foreground">
-                <Marquee>{track.subtitle}</Marquee>
+                <Marquee always={current}>{track.subtitle}</Marquee>
             </p>
         </div>
     );

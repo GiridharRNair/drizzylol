@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import { PlayerDock } from "@/components/player-bar";
+import { PlayerProvider } from "@/components/player-provider";
 import { cn } from "@/lib/utils";
 
 const geistHeading = Geist({ subsets: ["latin"], variable: "--font-heading" });
@@ -37,7 +39,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             )}
         >
             <body className="min-h-full flex flex-col overflow-x-clip">
-                {children}
+                {/* The root layout survives navigation, so the song keeps playing across pages. */}
+                <PlayerProvider>
+                    {children}
+                    <PlayerDock />
+                </PlayerProvider>
             </body>
         </html>
     );
