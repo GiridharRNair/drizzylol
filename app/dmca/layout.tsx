@@ -6,7 +6,6 @@ export default function DmcaLayout({ children }: LayoutProps<"/dmca">) {
     return (
         <div className="mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-16 md:px-6 md:pt-10">
             {/* Song pages keep the sidebar toggle next to the search, which this page lacks. */}
-            <SidebarTrigger className="mb-4 size-10 rounded-full text-muted-foreground" />
             <article className="prose prose-neutral max-w-none prose-headings:font-light prose-h1:text-3xl prose-h2:mt-10 prose-h2:text-xl prose-strong:font-normal prose-strong:text-foreground prose-a:font-normal prose-a:underline-offset-4">
                 {children}
             </article>
