@@ -1,7 +1,9 @@
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
 import { AppSidebar } from "@/components/app-sidebar";
 import { PlayerDock } from "@/components/player-bar";
@@ -10,6 +12,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getEras } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import type { EraSummary } from "@/models/era";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -43,27 +46,53 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                     sidebar stays as it was across pages. */}
                 <TooltipProvider>
                     <PlayerProvider>
-                        <SidebarProvider
-                            style={
-                                {
-                                    "--sidebar-width": "18rem",
-                                    "--sidebar-width-icon": "3.5rem",
-                                } as React.CSSProperties
-                            }
-                        >
-                            <AppSidebar eras={eras} />
-                            {/* A size container, so full-width pieces of a page (the search
-                                bar) can span the area beside the sidebar, not the window. */}
-                            <SidebarInset className="@container">
-                                {children}
-                                <PlayerDock />
-                            </SidebarInset>
-                        </SidebarProvider>
+                        {/* Reading the sidebar cookie is per-request data, so under Cache
+                            Components it needs a Suspense boundary. Everything inside renders
+                            per request (with cached data) instead of from prerendered HTML:
+                            the cost of opening with the sidebar as the visitor left it. */}
+                        <Suspense>
+                            <SavedSidebar eras={eras}>{children}</SavedSidebar>
+                        </Suspense>
                     </PlayerProvider>
                 </TooltipProvider>
                 <Analytics />
                 <SpeedInsights />
             </body>
         </html>
+    );
+}
+
+// Written by SidebarProvider whenever the sidebar is toggled (SIDEBAR_COOKIE_NAME in
+// components/ui/sidebar.tsx); "false" means it was collapsed.
+const SIDEBAR_COOKIE = "sidebar_state";
+
+async function SavedSidebar({
+    eras,
+    children,
+}: {
+    eras: EraSummary[];
+    children: React.ReactNode;
+}) {
+    const cookieStore = await cookies();
+    const open = cookieStore.get(SIDEBAR_COOKIE)?.value !== "false";
+
+    return (
+        <SidebarProvider
+            defaultOpen={open}
+            style={
+                {
+                    "--sidebar-width": "18rem",
+                    "--sidebar-width-icon": "3.5rem",
+                } as React.CSSProperties
+            }
+        >
+            <AppSidebar eras={eras} />
+            {/* A size container, so full-width pieces of a page (the search bar) can
+                span the area beside the sidebar, not the window. */}
+            <SidebarInset className="@container">
+                {children}
+                <PlayerDock />
+            </SidebarInset>
+        </SidebarProvider>
     );
 }
