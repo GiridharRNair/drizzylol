@@ -36,6 +36,7 @@ const BUTTON =
 const FOOTER_LINKS = [
     { href: "/dmca", label: "DMCA Policy" },
     { href: "/terms", label: "Terms of Service" },
+    { href: "/privacy", label: "Privacy Policy" },
 ];
 
 function Count({ children }: { children: number }) {
