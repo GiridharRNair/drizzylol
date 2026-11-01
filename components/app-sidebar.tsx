@@ -120,6 +120,17 @@ export function AppSidebar({ eras }: { eras: EraSummary[] }) {
                         })}
                     </SidebarMenu>
                 </SidebarGroup>
+                {/* A plain link after the eras, scrolling with them. Hidden when the sidebar is
+                    collapsed to icons; the phone sheet always shows it. */}
+                <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+                    <Link
+                        href="/dmca"
+                        onClick={close}
+                        className="rounded-md px-2 py-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                        DMCA Policy
+                    </Link>
+                </SidebarGroup>
             </SidebarContent>
             <SidebarRail />
         </Sidebar>

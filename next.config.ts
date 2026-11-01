@@ -1,3 +1,4 @@
+import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -9,6 +10,8 @@ const nextConfig: NextConfig = {
     images: {
         remotePatterns: [new URL("https://cdn.drizzy.lol/covers/**")],
     },
+    // .mdx files can be pages (app/dmca/page.mdx).
+    pageExtensions: ["ts", "tsx", "mdx"],
     partialPrefetching: true,
     turbopack: {
         rules: {
@@ -20,4 +23,6 @@ const nextConfig: NextConfig = {
     },
 };
 
-export default nextConfig;
+const withMDX = createMDX();
+
+export default withMDX(nextConfig);
