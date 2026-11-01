@@ -7,14 +7,23 @@ import type { Track } from "@/models/track";
 
 type ViewProps = { tracks: Track[] };
 
+// Covers in the first row of the widest grid (seven columns) load eagerly, since one of
+// them is the page's Largest Contentful Paint. On narrower layouts that is still within
+// the first few rows; everything further down stays lazy.
+const EAGER_COVERS = 7;
+
 // Columns follow the list's own width (container queries), not the window's, so the
 // grid fits both the full-width home page and the narrower era pages.
 export function SongGrid({ tracks }: ViewProps) {
     return (
         <div className="@container">
             <ul className="grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 @6xl:grid-cols-6 @7xl:grid-cols-7">
-                {tracks.map((track) => (
-                    <SongTile key={track.id} track={track} />
+                {tracks.map((track, i) => (
+                    <SongTile
+                        key={track.id}
+                        track={track}
+                        eager={i < EAGER_COVERS}
+                    />
                 ))}
             </ul>
         </div>
@@ -24,18 +33,25 @@ export function SongGrid({ tracks }: ViewProps) {
 export function SongList({ tracks }: ViewProps) {
     return (
         <ul className="-mx-2 flex flex-col">
-            {tracks.map((track) => (
-                <SongRow key={track.id} track={track} />
+            {tracks.map((track, i) => (
+                <SongRow
+                    key={track.id}
+                    track={track}
+                    eager={i < EAGER_COVERS}
+                />
             ))}
         </ul>
     );
 }
 
-function SongTile({ track }: { track: Track }) {
+type ItemProps = { track: Track; eager: boolean };
+
+function SongTile({ track, eager }: ItemProps) {
     return (
         <li className="group/track min-w-0">
             <Cover
                 src={track.cover}
+                eager={eager}
                 sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 50vw"
                 className="aspect-square w-full rounded-md"
             />
@@ -47,11 +63,12 @@ function SongTile({ track }: { track: Track }) {
     );
 }
 
-function SongRow({ track }: { track: Track }) {
+function SongRow({ track, eager }: ItemProps) {
     return (
         <li className="group/track flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50">
             <Cover
                 src={track.cover}
+                eager={eager}
                 sizes="40px"
                 className="size-10 shrink-0 rounded-sm"
             />
@@ -70,10 +87,12 @@ function SongRow({ track }: { track: Track }) {
 function Cover({
     src,
     sizes,
+    eager,
     className,
 }: {
     src: string | null;
     sizes: string;
+    eager: boolean;
     className?: string;
 }) {
     return (
@@ -84,6 +103,7 @@ function Cover({
                     alt=""
                     fill
                     sizes={sizes}
+                    loading={eager ? "eager" : "lazy"}
                     className="object-cover"
                 />
             ) : (
