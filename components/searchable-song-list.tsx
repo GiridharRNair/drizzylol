@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { SearchField, useSearchResults } from "@/components/search-field";
 import { SongGrid, SongList } from "@/components/song-list";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useView, ViewToggle } from "@/components/view-toggle";
 import type { View } from "@/lib/view";
 import type { Track } from "@/models/track";
@@ -22,9 +23,12 @@ export function SearchableSongList({
 
     return (
         <>
-            {/* Bleeds to the full window width (the page content is capped), with the
-                bleed added back as padding so the search stays aligned with the songs. */}
-            <div className="sticky top-0 z-20 -mx-[calc(50vw-50%)] flex items-center gap-2 bg-background/90 px-[calc(50vw-50%)] pt-4 pb-3 backdrop-blur-md">
+            {/* Bleeds to the full width beside the sidebar (cqw: the layout's container; the
+                page content is capped), with the bleed added back as padding so the search
+                stays aligned with the songs. */}
+            <div className="sticky top-0 z-20 -mx-[calc(50cqw-50%)] flex items-center gap-2 bg-background/90 px-[calc(50cqw-50%)] pt-4 pb-3 backdrop-blur-md">
+                {/* Phones only: from 768px the sidebar is docked, with its own toggle. */}
+                <SidebarTrigger className="size-10 shrink-0 rounded-full text-muted-foreground md:hidden" />
                 <SearchField value={query} onChange={setQuery} />
                 <ViewToggle view={view} onChange={setView} />
             </div>

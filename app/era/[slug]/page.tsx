@@ -23,11 +23,11 @@ export async function generateMetadata({
 // noindex tag) instead of a 404, because the response has started streaming.
 export default function EraPage({ params }: PageProps<"/era/[slug]">) {
     return (
-        <main className="mx-auto w-full max-w-3xl px-6 py-16">
+        <div className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
             <Suspense fallback={<EraHeaderSkeleton />}>
                 <Era params={params} />
             </Suspense>
-        </main>
+        </div>
     );
 }
 
