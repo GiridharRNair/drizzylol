@@ -32,6 +32,12 @@ const SQUARE =
 const BUTTON =
     "h-12 [&_svg]:size-5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:rounded-[6px] group-data-[collapsible=icon]:data-active:ring-2";
 
+// The markdown pages in app/(legal), listed at the bottom of the sidebar.
+const FOOTER_LINKS = [
+    { href: "/dmca", label: "DMCA Policy" },
+    { href: "/terms", label: "Terms of Service" },
+];
+
 function Count({ children }: { children: number }) {
     return (
         <span className="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">
@@ -115,16 +121,19 @@ export function AppSidebar({ eras }: { eras: EraSummary[] }) {
                         })}
                     </SidebarMenu>
                 </SidebarGroup>
-                {/* A plain link after the eras, scrolling with them. Hidden when the sidebar is
-                    collapsed to icons; the phone sheet always shows it. */}
+                {/* Plain links after the eras, scrolling with them. Hidden when the sidebar is
+                    collapsed to icons; the phone sheet always shows them. */}
                 <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-                    <Link
-                        href="/dmca"
-                        onClick={close}
-                        className="rounded-md px-2 py-2 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                    >
-                        DMCA Policy
-                    </Link>
+                    {FOOTER_LINKS.map(({ href, label }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            onClick={close}
+                            className="rounded-md px-2 py-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                        >
+                            {label}
+                        </Link>
+                    ))}
                 </SidebarGroup>
             </SidebarContent>
             <SidebarRail />
