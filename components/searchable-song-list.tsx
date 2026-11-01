@@ -29,8 +29,8 @@ export function SearchableSongList({
                 page content is capped), with the bleed added back as padding so the search
                 stays aligned with the songs. */}
             <div className="sticky top-0 z-20 -mx-[calc(50cqw-50%)] flex items-center gap-2 bg-background/90 px-[calc(50cqw-50%)] pt-4 pb-3 backdrop-blur-md">
-                {/* Phones only: from 768px the sidebar is docked, with its own toggle. */}
-                <SidebarTrigger className="size-10 shrink-0 rounded-full text-muted-foreground md:hidden" />
+                {/* The sidebar's only toggle: collapses it to icons on desktop, opens it on phones. */}
+                <SidebarTrigger className="size-10 shrink-0 rounded-full text-muted-foreground" />
                 <SearchField value={query} onChange={setQuery} />
                 <ViewToggle view={view} onChange={setView} />
             </div>

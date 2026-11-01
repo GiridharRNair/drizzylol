@@ -9,12 +9,10 @@ import {
     SidebarContent,
     SidebarGroup,
     SidebarGroupLabel,
-    SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarRail,
-    SidebarTrigger,
     useSidebar,
 } from "@/components/ui/sidebar";
 import { eraImage } from "@/lib/era-image";
@@ -42,8 +40,8 @@ function Count({ children }: { children: number }) {
     );
 }
 
-// Collapses to icons on desktop (the header button, ⌘/Ctrl+B, or the rail on its edge);
-// on phones it's a sheet opened from the menu button next to the search.
+// Toggled by the button next to the search (or ⌘/Ctrl+B, or the rail on its edge): on
+// desktop it collapses to icons, on phones it opens as a sheet.
 export function AppSidebar({ eras }: { eras: EraSummary[] }) {
     const pathname = usePathname();
     const { setOpenMobile } = useSidebar();
@@ -53,9 +51,6 @@ export function AppSidebar({ eras }: { eras: EraSummary[] }) {
 
     return (
         <Sidebar collapsible="icon">
-            <SidebarHeader>
-                <SidebarTrigger className="size-10 text-muted-foreground" />
-            </SidebarHeader>
             {/* The sidebar stops this scrolling when collapsed; the bigger covers don't all fit
                 on shorter screens, so let it scroll vertically there too. */}
             <SidebarContent className="group-data-[collapsible=icon]:overflow-y-auto">
