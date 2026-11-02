@@ -32,6 +32,12 @@ const SQUARE =
 const BUTTON =
     "h-12 [&_svg]:size-5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:rounded-[6px] group-data-[collapsible=icon]:data-active:ring-2";
 
+const FEEDBACK_FORM = "https://forms.gle/TqaczRTp5HZaLjYE8";
+const COVER_ARTIST = "https://www.bandicootdesign.com/";
+
+const FOOTER_LINK =
+    "rounded-md px-2 py-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline";
+
 // The markdown pages in app/(legal), listed at the bottom of the sidebar.
 const FOOTER_LINKS = [
     { href: "/dmca", label: "DMCA Policy" },
@@ -125,16 +131,35 @@ export function AppSidebar({ eras }: { eras: EraSummary[] }) {
                 {/* Plain links after the eras, scrolling with them. Hidden when the sidebar is
                     collapsed to icons; the phone sheet always shows them. */}
                 <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+                    <a
+                        href={FEEDBACK_FORM}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={FOOTER_LINK}
+                    >
+                        Feedback
+                    </a>
                     {FOOTER_LINKS.map(({ href, label }) => (
                         <Link
                             key={href}
                             href={href}
                             onClick={close}
-                            className="rounded-md px-2 py-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                            className={FOOTER_LINK}
                         >
                             {label}
                         </Link>
                     ))}
+                    <p className="px-2 text-sm text-muted-foreground">
+                        Unofficial cover art by{" "}
+                        <a
+                            href={COVER_ARTIST}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline underline-offset-4 hover:text-foreground"
+                        >
+                            Bandicoot
+                        </a>
+                    </p>
                 </SidebarGroup>
             </SidebarContent>
             <SidebarRail />
