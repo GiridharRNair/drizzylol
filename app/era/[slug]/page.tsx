@@ -9,7 +9,8 @@ import { ERAS } from "@/lib/eras";
 import { cn } from "@/lib/utils";
 import type { Era } from "@/models/era";
 
-// One page per era in lib/eras.ts, each prerendered at build time.
+const COVER = "aspect-square w-32 shrink-0 rounded-md sm:w-44 md:w-52";
+
 export function generateStaticParams() {
     return ERAS.map(({ slug }) => ({ slug }));
 }
@@ -19,11 +20,15 @@ export async function generateMetadata({
 }: PageProps<"/era/[slug]">): Promise<Metadata> {
     const { slug } = await params;
     const era = ERAS.find((era) => era.slug === slug);
+
     if (!era) return { title: "Era not found" };
-    const title = `${era.name} Leaks`;
+
+    const title = `${era.name}`;
     const image = eraImage(era.slug);
+
     return {
         title,
+        description: `Listen to Drake's unreleased music from the ${era.name} era.`,
         openGraph: { title, images: [image] },
         twitter: { card: "summary", title, images: [image] },
     };
@@ -44,8 +49,6 @@ export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
         </div>
     );
 }
-
-const COVER = "aspect-square w-32 shrink-0 rounded-md sm:w-44 md:w-52";
 
 function EraHeader({ era }: { era: Era }) {
     return (
