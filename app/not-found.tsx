@@ -12,7 +12,7 @@ export default function NotFound() {
     return (
         <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-4 px-4 py-20 text-center md:px-6">
             <h1 className="text-2xl font-light md:text-4xl">
-                You Lost, Crodie?
+                Page Not Found
             </h1>
             <Link
                 href="/"
