@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { preconnect } from "react-dom";
 import "./globals.css";
 import { AppSidebar } from "@/components/app-sidebar";
 import { PlayerDock } from "@/components/player-bar";
@@ -9,7 +10,7 @@ import { PlayerProvider } from "@/components/player-provider";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ViewProvider } from "@/components/view-provider";
-import { getEraCounts } from "@/lib/catalog";
+import { getEraCounts, MEDIA_URL } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 const geistSans = Geist({
@@ -30,6 +31,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
+    // Covers and audio come from here, so connect before the first one is requested.
+    preconnect(MEDIA_URL);
     const counts = await getEraCounts();
 
     return (
