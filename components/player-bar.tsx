@@ -73,8 +73,9 @@ function PlayerBar() {
     const PlayPauseIcon = playing ? PauseIcon : PlayIcon;
 
     return (
-        <div className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:flex-nowrap md:gap-6 md:px-6">
-            <div className="flex min-w-0 flex-1 items-center gap-3 md:w-72 md:flex-none">
+        // Desktop: equal side columns, so the play button and seek bar sit in the middle.
+        <div className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] md:gap-6 md:px-6">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
                 <Cover
                     src={track.cover}
                     sizes="40px"
@@ -104,49 +105,52 @@ function PlayerBar() {
                 </div>
             </div>
 
-            <Button
-                variant="ghost"
-                size="icon-lg"
-                className="rounded-full"
-                onClick={toggle}
-                aria-label={playing ? "Pause" : "Play"}
-            >
-                <PlayPauseIcon
-                    className="size-5"
-                    fill="currentColor"
-                    strokeWidth={0}
-                />
-            </Button>
+            {/* On phones `contents`: the button stays beside the song and the seek bar wraps below. */}
+            <div className="contents md:flex md:w-full md:max-w-2xl md:items-center md:gap-3 md:justify-self-center">
+                <Button
+                    variant="ghost"
+                    size="icon-lg"
+                    className="rounded-full"
+                    onClick={toggle}
+                    aria-label={playing ? "Pause" : "Play"}
+                >
+                    <PlayPauseIcon
+                        className="size-5"
+                        fill="currentColor"
+                        strokeWidth={0}
+                    />
+                </Button>
 
-            <div className="flex basis-full items-center gap-3 md:flex-1 md:basis-auto">
-                <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">
-                    {formatTime(position)}
-                </span>
-                <Slider
-                    aria-label="Seek"
-                    className="py-2"
-                    min={0}
-                    max={length || 1}
-                    step={0.1}
-                    value={[position]}
-                    getAriaValueText={(_, value) =>
-                        `${formatTime(value)} of ${formatTime(length)}`
-                    }
-                    disabled={!length}
-                    onValueChange={(value) => setScrub(first(value))}
-                    onValueCommitted={(value) => {
-                        if (audioRef.current)
-                            audioRef.current.currentTime = first(value);
-                        setScrub(null);
-                    }}
-                />
-                <span className="w-10 text-xs text-muted-foreground tabular-nums">
-                    {formatTime(length)}
-                </span>
+                <div className="flex basis-full items-center gap-3 md:flex-1 md:basis-auto">
+                    <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">
+                        {formatTime(position)}
+                    </span>
+                    <Slider
+                        aria-label="Seek"
+                        className="py-2"
+                        min={0}
+                        max={length || 1}
+                        step={0.1}
+                        value={[position]}
+                        getAriaValueText={(_, value) =>
+                            `${formatTime(value)} of ${formatTime(length)}`
+                        }
+                        disabled={!length}
+                        onValueChange={(value) => setScrub(first(value))}
+                        onValueCommitted={(value) => {
+                            if (audioRef.current)
+                                audioRef.current.currentTime = first(value);
+                            setScrub(null);
+                        }}
+                    />
+                    <span className="w-10 text-xs text-muted-foreground tabular-nums">
+                        {formatTime(length)}
+                    </span>
+                </div>
             </div>
 
             {/* Phones set volume with their hardware buttons, and iOS ignores it anyway. */}
-            <div className="hidden w-36 items-center gap-2 pointer-fine:md:flex">
+            <div className="hidden w-36 items-center gap-2 pointer-fine:md:flex md:justify-self-end">
                 <Button
                     variant="ghost"
                     size="icon-sm"
