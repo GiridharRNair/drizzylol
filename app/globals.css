@@ -111,6 +111,15 @@
     }
 }
 
+/* Song tiles far down the grid (components/song-list.tsx) skip rendering until scrolled
+   near. Placeholder height = one column's width (the square cover; 1rem gaps) + 2.75rem
+   of text below it, so the scrollbar doesn't jump when they render. */
+@utility tile-deferred {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto
+        calc((100cqw - (var(--cols) - 1) * 1rem) / var(--cols) + 2.75rem);
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

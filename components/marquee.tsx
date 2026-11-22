@@ -38,9 +38,12 @@ export function Marquee({ children, always = false }: MarqueeProps) {
                 outer.getBoundingClientRect().width;
             setShift(overflow > 0.01 ? Math.ceil(overflow) : 0);
         };
+        // The observer's first callback, after layout, is the initial measurement. Measuring
+        // now instead would force a layout per song, and per skipped tile (tile-deferred).
         const observer = new ResizeObserver(measure);
         observer.observe(outer);
-        document.fonts.ready.then(measure);
+        if (document.fonts.status !== "loaded")
+            document.fonts.ready.then(measure);
         return () => observer.disconnect();
     }, []);
 

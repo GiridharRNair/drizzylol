@@ -15,18 +15,22 @@ type ViewProps = { tracks: Track[] };
 // the first few rows; everything further down stays lazy.
 const EAGER_COVERS = 7;
 
+// Tiles after the first four rows of the widest grid skip rendering until scrolled near.
+const DEFER_TILES_FROM = 28;
+
 // Columns follow the list's own width (container queries), not the window's, so the
 // grid fits both the full-width home page and the narrower era pages.
 export function SongGrid({ tracks }: ViewProps) {
     return (
         <div className="@container">
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 @6xl:grid-cols-6 @7xl:grid-cols-7">
+            <ul className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-x-4 gap-y-6 [--cols:2] @md:[--cols:3] @2xl:[--cols:4] @4xl:[--cols:5] @6xl:[--cols:6] @7xl:[--cols:7]">
                 {tracks.map((track, i) => (
                     <SongTile
                         key={track.id}
                         track={track}
                         eager={i < EAGER_COVERS}
                         highPriority={i === 0}
+                        deferred={i >= DEFER_TILES_FROM}
                     />
                 ))}
             </ul>
@@ -48,7 +52,12 @@ export function SongList({ tracks }: ViewProps) {
     );
 }
 
-type ItemProps = { track: Track; eager: boolean; highPriority?: boolean };
+type ItemProps = {
+    track: Track;
+    eager: boolean;
+    highPriority?: boolean;
+    deferred?: boolean;
+};
 
 type PlayState = "playing" | "paused" | null;
 
@@ -59,12 +68,12 @@ function usePlayState(track: Track): PlayState {
     return player.playing ? "playing" : "paused";
 }
 
-function SongTile({ track, eager, highPriority }: ItemProps) {
+function SongTile({ track, eager, highPriority, deferred }: ItemProps) {
     const { play } = usePlayer();
     const state = usePlayState(track);
 
     return (
-        <li className="group/track min-w-0">
+        <li className={cn("group/track min-w-0", deferred && "tile-deferred")}>
             <button
                 type="button"
                 onClick={() => play(track)}
