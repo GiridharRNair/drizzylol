@@ -1,6 +1,5 @@
 import type { EraRef } from "@/models/era";
 
-
 export const ERAS: EraRef[] = [
     { name: "FOMO", slug: "fomo" },
     { name: "Iceman", slug: "iceman" },
