@@ -25,7 +25,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
     title: "6ix leaks",
-    description: "drizzy's unreleased music catalog, curated by the community",
+    description: "listen to Drake's unreleased music catalog",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
