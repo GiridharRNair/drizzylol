@@ -5,13 +5,20 @@ import { EraHeading } from "@/components/era-heading";
 import { SongBrowser } from "@/components/song-browser";
 import { getEra } from "@/lib/catalog";
 import { eraImage } from "@/lib/era-image";
+import { ERAS } from "@/lib/eras";
 import { cn } from "@/lib/utils";
 import type { Era } from "@/models/era";
 
-// Each era has its own folder under app/era/ whose page.tsx renders this with its slug.
-// A new era needs a folder here and an entry in lib/eras.ts, which the sidebar lists.
-export async function eraMetadata(slug: string): Promise<Metadata> {
-    const era = await getEra(slug);
+// One page per era in lib/eras.ts, each prerendered at build time.
+export function generateStaticParams() {
+    return ERAS.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({
+    params,
+}: PageProps<"/era/[slug]">): Promise<Metadata> {
+    const { slug } = await params;
+    const era = ERAS.find((era) => era.slug === slug);
     if (!era) return { title: "Era not found" };
     const title = `${era.name} Leaks`;
     const image = eraImage(era.slug);
@@ -22,9 +29,12 @@ export async function eraMetadata(slug: string): Promise<Metadata> {
     };
 }
 
-// The slug is fixed per page and getEra is cached, so the whole page, songs included,
-// is prerendered at build time.
-export async function EraPage({ slug }: { slug: string }) {
+// Awaiting params outside Suspense keeps each listed era fully prerendered. A slug that
+// isn't listed renders on request and shows the not-found page, but with a 200 status
+// (and a noindex tag): the layout's Suspense around the sidebar has already started
+// streaming the response. A static export with dynamicParams = false makes it a 404.
+export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
+    const { slug } = await params;
     const era = await getEra(slug);
     if (!era) notFound();
 
