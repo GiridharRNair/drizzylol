@@ -28,7 +28,7 @@ export async function generateMetadata({
 
     return {
         title,
-        description: `Listen to Drake's unreleased music from the ${era.name} era.`,
+        description: `listen to Drake's unreleased music from the ${era.name} era`,
         openGraph: { title, images: [image] },
         twitter: { card: "summary", title, images: [image] },
     };
