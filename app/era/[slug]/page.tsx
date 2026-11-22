@@ -34,7 +34,7 @@ export async function generateMetadata({
     };
 
     if (slug != "loosies") {
-        metadata.description = `Listen to Drake's unreleased music from the ${era.name} era`;
+        metadata.description = `listen to Drake's unreleased music from the ${era.name} era`;
     }
 
     return metadata;
