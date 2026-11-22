@@ -36,8 +36,9 @@ export async function generateMetadata({
 
 // Awaiting params outside Suspense keeps each listed era fully prerendered. A slug that
 // isn't listed renders on request and shows the not-found page, but with a 200 status
-// (and a noindex tag): the layout's Suspense around the sidebar has already started
-// streaming the response. A static export with dynamicParams = false makes it a 404.
+// (and a noindex tag): it is served from the route's prerendered fallback shell
+// (◐ /era/[slug] in the build output), so the status is sent before the page finds no
+// era. A static export with dynamicParams = false makes it a 404.
 export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
     const { slug } = await params;
     const era = await getEra(slug);
