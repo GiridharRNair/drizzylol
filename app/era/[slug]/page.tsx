@@ -5,6 +5,7 @@ import { EraHeading } from "@/components/era-heading";
 import { SearchableSongList } from "@/components/searchable-song-list";
 import { getEra } from "@/lib/catalog";
 import { eraImage } from "@/lib/era-image";
+import { sized } from "@/lib/image";
 import { ERAS } from "@/lib/eras";
 import { cn } from "@/lib/utils";
 import type { Era } from "@/models/era";
@@ -24,7 +25,8 @@ export async function generateMetadata({
     if (!era) return { title: "Era not found" };
 
     const title = `${era.name}`;
-    const image = eraImage(era.slug);
+    // Link previews need one real file, not the {size} pattern.
+    const image = sized(eraImage(era.slug), 512);
 
     return {
         title,

@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { ERAS } from "@/lib/eras";
+import { IMAGE_SIZES, sized } from "@/lib/image";
 import type { Era, EraRef } from "@/models/era";
 import type { Track } from "@/models/track";
 import type { RawTrack } from "@/models/raw-track";
@@ -18,7 +19,7 @@ export async function getTracks(): Promise<Track[]> {
     return tracks.map(toTrack).sort(byTitle);
 }
 
-// How many songs each era has, by slug, for the counts in the sidebar.
+
 export async function getEraCounts(): Promise<Record<string, number>> {
     const counts: Record<string, number> = {};
     for (const { era } of await getTracks()) {
@@ -90,12 +91,29 @@ function toTrack(raw: RawTrack): Track {
         date: raw.date,
         duration: formatDuration(raw.duration_seconds),
         durationSeconds: raw.duration_seconds,
-        cover: `${MEDIA_URL}/covers/${raw.covers["512"]}`,
+        cover: coverPattern(raw),
         stream: audio,
         // Each audio file in the bucket carries Content-Disposition: attachment with
         // the song's title, so the same URL saves the file under a readable name.
         download: audio,
     };
+}
+
+// tracks.json lists each cover's three files ("views-128.webp", ...); next/image takes
+// one "{size}" pattern for them. Fails the build if a cover's files are named otherwise,
+// since the loader would then ask for files that don't exist.
+function coverPattern(raw: RawTrack): string {
+    const pattern = `${MEDIA_URL}/covers/${raw.covers["512"].replace(/-512\.webp$/, "-{size}.webp")}`;
+    for (const size of IMAGE_SIZES) {
+        if (
+            sized(pattern, size) !== `${MEDIA_URL}/covers/${raw.covers[size]}`
+        ) {
+            throw new Error(
+                `Cover files for "${raw.title}" don't follow <name>-<size>.webp: ${JSON.stringify(raw.covers)}`,
+            );
+        }
+    }
+    return pattern;
 }
 
 // "A", "A & B", "A, B & C".
