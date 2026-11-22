@@ -68,6 +68,7 @@ function EraHeader({ era }: { era: Era }) {
                     fill
                     sizes="(min-width: 768px) 208px, (min-width: 640px) 176px, 128px"
                     loading="eager"
+                    fetchPriority="high"
                     className="object-cover"
                 />
             </div>

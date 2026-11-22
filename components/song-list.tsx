@@ -26,6 +26,7 @@ export function SongGrid({ tracks }: ViewProps) {
                         key={track.id}
                         track={track}
                         eager={i < EAGER_COVERS}
+                        highPriority={i === 0}
                     />
                 ))}
             </ul>
@@ -47,7 +48,7 @@ export function SongList({ tracks }: ViewProps) {
     );
 }
 
-type ItemProps = { track: Track; eager: boolean };
+type ItemProps = { track: Track; eager: boolean; highPriority?: boolean };
 
 type PlayState = "playing" | "paused" | null;
 
@@ -58,7 +59,7 @@ function usePlayState(track: Track): PlayState {
     return player.playing ? "playing" : "paused";
 }
 
-function SongTile({ track, eager }: ItemProps) {
+function SongTile({ track, eager, highPriority }: ItemProps) {
     const { play } = usePlayer();
     const state = usePlayState(track);
 
@@ -73,6 +74,7 @@ function SongTile({ track, eager }: ItemProps) {
                 <Cover
                     src={track.cover}
                     eager={eager}
+                    highPriority={highPriority}
                     sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 50vw"
                     className="aspect-square w-full rounded-md"
                 >
@@ -130,12 +132,15 @@ export function Cover({
     src,
     sizes,
     eager,
+    highPriority,
     className,
     children,
 }: {
     src: string | null;
     sizes: string;
     eager: boolean;
+    // The likely Largest Contentful Paint; keep to one or two images per page.
+    highPriority?: boolean;
     className?: string;
     children?: React.ReactNode;
 }) {
@@ -148,6 +153,7 @@ export function Cover({
                     fill
                     sizes={sizes}
                     loading={eager ? "eager" : "lazy"}
+                    fetchPriority={highPriority ? "high" : undefined}
                     className="object-cover"
                 />
             ) : (
