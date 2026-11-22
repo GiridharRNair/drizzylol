@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { SearchField, useSearchResults } from "@/components/search-field";
+import { SearchField } from "@/components/search-field";
+import { useSearchResults } from "@/components/use-search-results";
 import { SongGrid, SongList } from "@/components/song-list";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useView } from "@/components/view-provider";
