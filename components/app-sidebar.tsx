@@ -16,8 +16,8 @@ import {
     useSidebar,
 } from "@/components/ui/sidebar";
 import { eraImage } from "@/lib/era-image";
+import { ERAS } from "@/lib/eras";
 import { cn } from "@/lib/utils";
-import type { EraSummary } from "@/models/era";
 
 // Each link starts with a 36px square (cover or icon) that grows to fill the whole 40px
 // button when the sidebar collapses to icons (the 56px strip set in app/layout.tsx, less
@@ -55,12 +55,15 @@ function Count({ children }: { children: number }) {
 
 // Toggled by the button next to the search (or ⌘/Ctrl+B, or the rail on its edge): on
 // desktop it collapses to icons, on phones it opens as a sheet.
-export function AppSidebar({ eras }: { eras: EraSummary[] }) {
+// The eras are the fixed list in lib/eras.ts; `counts` (songs per era slug, from
+// tracks.json) fills in the numbers beside them.
+export function AppSidebar({ counts }: { counts: Record<string, number> }) {
     const pathname = usePathname();
     const { setOpenMobile } = useSidebar();
     // On phones the sidebar covers the page; close it once a page is picked.
     const close = () => setOpenMobile(false);
-    const total = eras.reduce((sum, era) => sum + era.trackCount, 0);
+    // Every song, including any from an album not in the list.
+    const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
     return (
         <Sidebar collapsible="icon">
@@ -95,7 +98,7 @@ export function AppSidebar({ eras }: { eras: EraSummary[] }) {
                     <SidebarGroupLabel>Eras</SidebarGroupLabel>
                     {/* Collapsed, the covers fill their buttons, so they need space between them. */}
                     <SidebarMenu className="group-data-[collapsible=icon]:gap-2">
-                        {eras.map((era) => {
+                        {ERAS.map((era) => {
                             const href = `/era/${era.slug}`;
                             return (
                                 <SidebarMenuItem key={era.slug}>
@@ -121,7 +124,7 @@ export function AppSidebar({ eras }: { eras: EraSummary[] }) {
                                         <span className="truncate">
                                             {era.name}
                                         </span>
-                                        <Count>{era.trackCount}</Count>
+                                        <Count>{counts[era.slug] ?? 0}</Count>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             );

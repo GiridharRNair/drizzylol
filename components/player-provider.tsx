@@ -9,6 +9,7 @@ import {
     useState,
     type RefObject,
 } from "react";
+import { IMAGE_SIZES, sized } from "@/lib/image";
 import type { Track } from "@/models/track";
 
 const SEEK_STEP_SECONDS = 5;
@@ -130,7 +131,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             title: track.title,
             artist: track.artistLine,
             album: track.era.name,
-            artwork: track.cover ? [{ src: track.cover }] : [],
+            // Every size, so the system picks what fits its lock screen or notification.
+            artwork: IMAGE_SIZES.map((size) => ({
+                src: sized(track.cover, size),
+                sizes: `${size}x${size}`,
+                type: "image/webp",
+            })),
         });
         const audio = audioRef.current;
         const handlers: [

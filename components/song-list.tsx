@@ -15,17 +15,22 @@ type ViewProps = { tracks: Track[] };
 // the first few rows; everything further down stays lazy.
 const EAGER_COVERS = 7;
 
+// Tiles after the first four rows of the widest grid skip rendering until scrolled near.
+const DEFER_TILES_FROM = 28;
+
 // Columns follow the list's own width (container queries), not the window's, so the
 // grid fits both the full-width home page and the narrower era pages.
 export function SongGrid({ tracks }: ViewProps) {
     return (
         <div className="@container">
-            <ul className="grid grid-cols-2 gap-x-4 gap-y-6 @md:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5 @6xl:grid-cols-6 @7xl:grid-cols-7">
+            <ul className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-x-4 gap-y-6 [--cols:2] @md:[--cols:3] @2xl:[--cols:4] @4xl:[--cols:5] @6xl:[--cols:6] @7xl:[--cols:7]">
                 {tracks.map((track, i) => (
                     <SongTile
                         key={track.id}
                         track={track}
                         eager={i < EAGER_COVERS}
+                        highPriority={i === 0}
+                        deferred={i >= DEFER_TILES_FROM}
                     />
                 ))}
             </ul>
@@ -47,7 +52,12 @@ export function SongList({ tracks }: ViewProps) {
     );
 }
 
-type ItemProps = { track: Track; eager: boolean };
+type ItemProps = {
+    track: Track;
+    eager: boolean;
+    highPriority?: boolean;
+    deferred?: boolean;
+};
 
 type PlayState = "playing" | "paused" | null;
 
@@ -58,12 +68,12 @@ function usePlayState(track: Track): PlayState {
     return player.playing ? "playing" : "paused";
 }
 
-function SongTile({ track, eager }: ItemProps) {
+function SongTile({ track, eager, highPriority, deferred }: ItemProps) {
     const { play } = usePlayer();
     const state = usePlayState(track);
 
     return (
-        <li className="group/track min-w-0">
+        <li className={cn("group/track min-w-0", deferred && "tile-deferred")}>
             <button
                 type="button"
                 onClick={() => play(track)}
@@ -73,6 +83,7 @@ function SongTile({ track, eager }: ItemProps) {
                 <Cover
                     src={track.cover}
                     eager={eager}
+                    highPriority={highPriority}
                     sizes="(min-width: 1024px) 220px, (min-width: 640px) 30vw, 50vw"
                     className="aspect-square w-full rounded-md"
                 >
@@ -130,12 +141,15 @@ export function Cover({
     src,
     sizes,
     eager,
+    highPriority,
     className,
     children,
 }: {
     src: string | null;
     sizes: string;
     eager: boolean;
+    // The likely Largest Contentful Paint; keep to one or two images per page.
+    highPriority?: boolean;
     className?: string;
     children?: React.ReactNode;
 }) {
@@ -148,6 +162,7 @@ export function Cover({
                     fill
                     sizes={sizes}
                     loading={eager ? "eager" : "lazy"}
+                    fetchPriority={highPriority ? "high" : undefined}
                     className="object-cover"
                 />
             ) : (

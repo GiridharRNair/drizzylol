@@ -1,16 +1,6 @@
-import { useDeferredValue, useMemo } from "react";
 import { SearchIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createSearch } from "@/lib/search";
-import type { Track } from "@/models/track";
-
-// Typing stays responsive: the list re-filters against a deferred copy of the query.
-export function useSearchResults(tracks: Track[], query: string): Track[] {
-    const search = useMemo(() => createSearch(tracks), [tracks]);
-    const deferredQuery = useDeferredValue(query);
-    return useMemo(() => search(deferredQuery), [search, deferredQuery]);
-}
 
 export function SearchField({
     value,
