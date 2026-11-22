@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { EraHeading } from "@/components/era-heading";
-import { SongBrowser } from "@/components/song-browser";
+import { SearchableSongList } from "@/components/searchable-song-list";
 import { getEra } from "@/lib/catalog";
 import { eraImage } from "@/lib/era-image";
 import { ERAS } from "@/lib/eras";
@@ -45,7 +45,10 @@ export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
 
     return (
         <div className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-10 md:px-6">
-            <SongBrowser tracks={era.tracks} header={<EraHeader era={era} />} />
+            <SearchableSongList
+                tracks={era.tracks}
+                header={<EraHeader era={era} />}
+            />
         </div>
     );
 }

@@ -10,6 +10,7 @@ import { PlayerDock } from "@/components/player-bar";
 import { PlayerProvider } from "@/components/player-provider";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ViewProvider } from "@/components/view-provider";
 import { getEraCounts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
@@ -41,19 +42,19 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             )}
         >
             <body className="min-h-full flex flex-col overflow-x-clip">
-                {/* The root layout survives navigation, so the song keeps playing and the
-                    sidebar stays as it was across pages. */}
                 <TooltipProvider>
                     <PlayerProvider>
-                        {/* Reading the sidebar cookie is per-request data, so under Cache
-                            Components it needs a Suspense boundary. Everything inside renders
-                            per request (with cached data) instead of from prerendered HTML:
-                            the cost of opening with the sidebar as the visitor left it. */}
-                        <Suspense>
-                            <SavedSidebar counts={counts}>
-                                {children}
-                            </SavedSidebar>
-                        </Suspense>
+                        <ViewProvider>
+                            {/* Reading the sidebar cookie is per-request data, so under Cache
+                                Components it needs a Suspense boundary. Everything inside renders
+                                per request (with cached data) instead of from prerendered HTML:
+                                the cost of opening with the sidebar as the visitor left it. */}
+                            <Suspense>
+                                <SavedSidebar counts={counts}>
+                                    {children}
+                                </SavedSidebar>
+                            </Suspense>
+                        </ViewProvider>
                     </PlayerProvider>
                 </TooltipProvider>
                 <Analytics />
