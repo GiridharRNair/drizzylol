@@ -127,7 +127,6 @@ function PlayerBar() {
                     </span>
                     <Slider
                         aria-label="Seek"
-                        className="py-2"
                         min={0}
                         max={length || 1}
                         step={0.1}
