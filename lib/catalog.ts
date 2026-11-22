@@ -1,4 +1,3 @@
-import { cacheLife } from "next/cache";
 import { ERAS } from "@/lib/eras";
 import { IMAGE_SIZES, sized } from "@/lib/image";
 import type { Era, EraRef } from "@/models/era";
@@ -7,18 +6,14 @@ import type { RawTrack } from "@/models/raw-track";
 
 export const MEDIA_URL = "https://media.drizzy.lol";
 
-// Every song, A to Z. Fetched once while building and baked into every page. "max" only
-// revalidates after 30 days, so in practice a change to tracks.json reaches the site
-// with the next deploy.
+// Every song, A to Z. Fetched while building and baked into the pages; deploy again to
+// pick up a changed tracks.json.
 export async function getTracks(): Promise<Track[]> {
-    "use cache";
-    cacheLife("max");
     const res = await fetch(`${MEDIA_URL}/tracks.json`);
     if (!res.ok) throw new Error(`GET tracks.json failed: ${res.status}`);
     const { tracks }: { tracks: RawTrack[] } = await res.json();
     return tracks.map(toTrack).sort(byTitle);
 }
-
 
 export async function getEraCounts(): Promise<Record<string, number>> {
     const counts: Record<string, number> = {};

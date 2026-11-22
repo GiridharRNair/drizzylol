@@ -23,6 +23,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+    // Makes link-preview image paths absolute; a static export has no host to infer.
+    metadataBase: new URL("https://drizzy.lol"),
     title: "6ix leaks",
     description: "listen to Drake's unreleased music catalog",
 };
