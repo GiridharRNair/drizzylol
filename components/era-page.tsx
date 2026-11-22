@@ -3,13 +3,13 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { EraHeading } from "@/components/era-heading";
 import { SongBrowser } from "@/components/song-browser";
-import { getEra } from "@/lib/api";
+import { getEra } from "@/lib/catalog";
 import { eraImage } from "@/lib/era-image";
 import { cn } from "@/lib/utils";
 import type { Era } from "@/models/era";
 
 // Each era has its own folder under app/era/ whose page.tsx renders this with its slug.
-// A new era needs a new folder: the sidebar links to every era the API lists.
+// A new era needs a folder here and an entry in lib/eras.ts, which the sidebar lists.
 export async function eraMetadata(slug: string): Promise<Metadata> {
     const era = await getEra(slug);
     if (!era) return { title: "Era not found" };

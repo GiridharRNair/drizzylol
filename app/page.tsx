@@ -1,8 +1,8 @@
 import { SongBrowser } from "@/components/song-browser";
-import { getTracks } from "@/lib/api";
+import { getTracks } from "@/lib/catalog";
 
 export default async function Home() {
-    const { tracks } = await getTracks();
+    const tracks = await getTracks();
 
     return (
         <div className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-10 md:px-6">

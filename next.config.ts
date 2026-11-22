@@ -9,9 +9,9 @@ const nextConfig: NextConfig = {
     },
     cacheComponents: true,
     images: {
-        remotePatterns: [new URL("https://cdn.drizzy.lol/covers/**")],
-        // Vercel bills a transformation for every cache MISS and STALE. Neither the
-        // CDN covers (no Cache-Control) nor public/ files (max-age=0) set a lifetime,
+        remotePatterns: [new URL("https://media.drizzy.lol/covers/**")],
+        // Vercel bills a transformation for every cache MISS and STALE. The public/ files
+        // (max-age=0) set no lifetime of their own,
         // so without this each one went stale after Next's 4-hour default. Covers never
         // change in place: give a replaced cover a new filename.
         minimumCacheTTL: 2678400, // 31 days

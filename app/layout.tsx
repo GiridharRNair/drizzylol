@@ -10,9 +10,8 @@ import { PlayerDock } from "@/components/player-bar";
 import { PlayerProvider } from "@/components/player-provider";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { getEras } from "@/lib/api";
+import { getEraCounts } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import type { EraSummary } from "@/models/era";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -30,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-    const eras = await getEras();
+    const counts = await getEraCounts();
 
     return (
         <html
@@ -51,7 +50,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                             per request (with cached data) instead of from prerendered HTML:
                             the cost of opening with the sidebar as the visitor left it. */}
                         <Suspense>
-                            <SavedSidebar eras={eras}>{children}</SavedSidebar>
+                            <SavedSidebar counts={counts}>
+                                {children}
+                            </SavedSidebar>
                         </Suspense>
                     </PlayerProvider>
                 </TooltipProvider>
@@ -67,10 +68,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 const SIDEBAR_COOKIE = "sidebar_state";
 
 async function SavedSidebar({
-    eras,
+    counts,
     children,
 }: {
-    eras: EraSummary[];
+    counts: Record<string, number>;
     children: React.ReactNode;
 }) {
     const cookieStore = await cookies();
@@ -86,7 +87,7 @@ async function SavedSidebar({
                 } as React.CSSProperties
             }
         >
-            <AppSidebar eras={eras} />
+            <AppSidebar counts={counts} />
             {/* A size container, so full-width pieces of a page (the search bar) can
                 span the area beside the sidebar, not the window. */}
             <SidebarInset className="@container">
