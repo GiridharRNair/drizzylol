@@ -25,15 +25,19 @@ export async function generateMetadata({
     if (!era) return { title: "Era not found" };
 
     const title = `${era.name}`;
-    // Link previews need one real file, not the {size} pattern.
     const image = sized(eraImage(era.slug), 512);
 
-    return {
+    const metadata: Metadata = {
         title,
-        description: `listen to Drake's unreleased music from the ${era.name} era`,
         openGraph: { title, images: [image] },
         twitter: { card: "summary", title, images: [image] },
     };
+
+    if (slug != "loosies") {
+        metadata.description = `Listen to Drake's unreleased music from the ${era.name} era`;
+    }
+
+    return metadata;
 }
 
 // Only the eras in generateStaticParams get a page; any other slug is a 404.
