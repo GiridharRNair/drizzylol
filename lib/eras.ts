@@ -1,9 +1,6 @@
 import type { EraRef } from "@/models/era";
 
-// The eras in the sidebar, top to bottom. Adding one takes three things: an entry here,
-// a page folder at app/era/<slug>/ and artwork at public/<slug>.webp. Its songs are the
-// tracks.json songs whose album gives the same slug ("Thank Me Later Era" ->
-// "thank-me-later"); songs from an album not listed here only appear under All songs.
+
 export const ERAS: EraRef[] = [
     { name: "FOMO", slug: "fomo" },
     { name: "Iceman", slug: "iceman" },
