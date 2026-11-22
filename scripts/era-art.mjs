@@ -1,6 +1,5 @@
-// Makes the sized era artwork the site serves: art/eras/<slug>.webp becomes
-// public/eras/<slug>-128.webp, -256.webp and -512.webp. Run it (`npm run era-art`)
-// after adding or replacing artwork, and commit the results.
+// Resizes era art images to multiple sizes for use in the app.
+// This is a one-time script that should be run whenever new era art is added to the source directory.
 import { mkdir, readdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
