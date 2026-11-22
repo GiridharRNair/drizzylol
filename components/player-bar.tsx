@@ -129,6 +129,9 @@ function PlayerBar() {
                     max={length || 1}
                     step={0.1}
                     value={[position]}
+                    getAriaValueText={(_, value) =>
+                        `${formatTime(value)} of ${formatTime(length)}`
+                    }
                     disabled={!length}
                     onValueChange={(value) => setScrub(first(value))}
                     onValueCommitted={(value) => {
@@ -165,6 +168,9 @@ function PlayerBar() {
                     max={1}
                     step={0.01}
                     value={[muted ? 0 : volume]}
+                    getAriaValueText={(_, value) =>
+                        `${Math.round(value * 100)}%`
+                    }
                     onValueChange={(value) => {
                         const audio = audioRef.current;
                         if (!audio) return;
