@@ -2,22 +2,9 @@ import { cacheLife } from "next/cache";
 import { ERAS } from "@/lib/eras";
 import type { Era, EraRef } from "@/models/era";
 import type { Track } from "@/models/track";
+import type { RawTrack } from "@/models/raw-track";
 
 export const MEDIA_URL = "https://media.drizzy.lol";
-
-// One entry of tracks.json, as the bucket serves it.
-type RawTrack = {
-    id: string;
-    title: string;
-    version: string | null;
-    main_artists: string[];
-    featured_artists: string[];
-    album: string;
-    date: string | null;
-    covers: Record<"128" | "256" | "512", string>;
-    duration_seconds: number;
-    audio_path: string;
-};
 
 // Every song, A to Z. Fetched once while building and baked into every page. "max" only
 // revalidates after 30 days, so in practice a change to tracks.json reaches the site
