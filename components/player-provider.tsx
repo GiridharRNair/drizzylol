@@ -13,7 +13,6 @@ import { IMAGE_SIZES, sized } from "@/lib/image";
 import type { Track } from "@/models/track";
 
 const SEEK_STEP_SECONDS = 5;
-const VOLUME_KEY = "volume";
 
 type Player = {
     track: Track | null;
@@ -87,15 +86,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         },
         [track, toggle],
     );
-
-    useEffect(() => {
-        try {
-            const saved = Number(localStorage.getItem(VOLUME_KEY));
-            if (audioRef.current && saved > 0 && saved <= 1) {
-                audioRef.current.volume = saved;
-            }
-        } catch {}
-    }, []);
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
@@ -181,14 +171,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
                 onEnded={() => setPlaying(false)}
-                onVolumeChange={(event) => {
-                    try {
-                        localStorage.setItem(
-                            VOLUME_KEY,
-                            String(event.currentTarget.volume),
-                        );
-                    } catch {}
-                }}
             />
         </PlayerContext>
     );
