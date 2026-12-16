@@ -10,16 +10,10 @@ import type { Track } from "@/models/track";
 
 type ViewProps = { tracks: Track[] };
 
-// Covers in the first row of the widest grid (seven columns) load eagerly, since one of
-// them is the page's Largest Contentful Paint. On narrower layouts that is still within
-// the first few rows; everything further down stays lazy.
 const EAGER_COVERS = 7;
 
-// Tiles after the first four rows of the widest grid skip rendering until scrolled near.
 const DEFER_TILES_FROM = 28;
 
-// Columns follow the list's own width (container queries), not the window's, so the
-// grid fits both the full-width home page and the narrower era pages.
 export function SongGrid({ tracks }: ViewProps) {
     return (
         <div className="@container">
@@ -61,7 +55,6 @@ type ItemProps = {
 
 type PlayState = "playing" | "paused" | null;
 
-// Whether this is the player's song, and if so whether it's playing.
 function usePlayState(track: Track): PlayState {
     const player = usePlayer();
     if (player.track?.id !== track.id) return null;
@@ -109,7 +102,6 @@ function SongRow({ track, eager }: ItemProps) {
                 state && "bg-muted/60 hover:bg-muted/60",
             )}
         >
-            {/* The whole row except the download link plays, so it's an easy target on phones. */}
             <button
                 type="button"
                 onClick={() => play(track)}
@@ -148,7 +140,6 @@ export function Cover({
     src: string | null;
     sizes: string;
     eager: boolean;
-    // The likely Largest Contentful Paint; keep to one or two images per page.
     highPriority?: boolean;
     className?: string;
     children?: React.ReactNode;
@@ -176,7 +167,6 @@ export function Cover({
     );
 }
 
-// Shown on hover, and always on the current song so it's clear which one is playing.
 function PlayOverlay({
     state,
     className,
@@ -203,8 +193,6 @@ function PlayOverlay({
     );
 }
 
-// Long names slide on hover (`group/track` on the tile or row), and always for the current
-// song, so they can be read in full (phones have no hover).
 function SongText({ track, current }: { track: Track; current: boolean }) {
     return (
         <div className="min-w-0 flex-1">
