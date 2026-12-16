@@ -10,7 +10,6 @@
     --color-foreground: var(--foreground);
     --font-sans: var(--font-figtree);
     --font-heading: var(--font-figtree);
-    /* No bold anywhere, including inside shadcn components. */
     --font-weight-medium: 400;
     --font-weight-semibold: 400;
     --font-weight-bold: 400;
@@ -98,9 +97,7 @@
     }
 }
 
-/* Slides an overflowing line (components/marquee.tsx) back and forth, pausing at each
-   end. Overflow becomes visible so the moving text isn't clipped with it; the wrapper clips.
-   !important because the line's own `truncate` would otherwise win. */
+/* Slides an overflowing line (components/marquee.tsx) back and forth, pausing at each end. */
 @utility marquee-run {
     @media (prefers-reduced-motion: no-preference) {
         overflow: visible !important;
