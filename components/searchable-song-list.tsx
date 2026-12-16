@@ -14,7 +14,6 @@ export function SearchableSongList({
     header,
 }: {
     tracks: Track[];
-    // Shown between the search bar and the songs (an era's cover and title).
     header?: React.ReactNode;
 }) {
     const [query, setQuery] = useState("");
@@ -25,9 +24,8 @@ export function SearchableSongList({
 
     return (
         <>
-            {/* Bleeds to the full width beside the sidebar */}
             <div className="sticky top-0 z-20 -mx-[calc(50cqw-50%)] flex items-center gap-2 bg-background/90 px-[calc(50cqw-50%)] pt-4 pb-3 backdrop-blur-md">
-                <SidebarTrigger className="size-10 shrink-0 rounded-full text-muted-foreground" />
+                <SidebarTrigger className="size-10 shrink-0 rounded-full text-muted-foreground md:hidden" />
                 <SearchField value={query} onChange={setQuery} />
                 <ViewToggle />
             </div>
