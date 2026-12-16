@@ -6,8 +6,6 @@ import type { RawTrack } from "@/models/raw-track";
 
 export const MEDIA_URL = "https://media.drizzy.lol";
 
-// Every song, A to Z. Fetched while building and baked into the pages; deploy again to
-// pick up a changed tracks.json.
 export async function getTracks(): Promise<Track[]> {
     const res = await fetch(`${MEDIA_URL}/tracks.json`);
     if (!res.ok) throw new Error(`GET tracks.json failed: ${res.status}`);
@@ -23,8 +21,6 @@ export async function getEraCounts(): Promise<Record<string, number>> {
     return counts;
 }
 
-// An era from lib/eras.ts with its songs, oldest first. Dates are "2016", "2013-06" or
-// "2023-05-10", which sort correctly as strings.
 export async function getEra(slug: string): Promise<Era | null> {
     const era = ERAS.find((era) => era.slug === slug);
     if (!era) return null;
@@ -41,8 +37,6 @@ function byTitle(a: Track, b: Track): number {
     return a.title.localeCompare(b.title);
 }
 
-// "Thank Me Later Era" -> { name: "Thank Me Later", slug: "thank-me-later" }. The slug
-// is what matches a song to its era in lib/eras.ts.
 function albumEra(album: string): EraRef {
     const name = album.replace(/ Era$/, "");
     return { name, slug: slugify(name) };
@@ -60,7 +54,6 @@ function toTrack(raw: RawTrack): Track {
     }
     if (raw.version) title += ` [${raw.version}]`;
 
-    // Drake alone goes without saying on a Drake site; anyone else gets credited.
     const subtitle = [
         mainArtists.length === 1 && mainArtists[0] === "Drake"
             ? null
@@ -93,9 +86,6 @@ function toTrack(raw: RawTrack): Track {
     };
 }
 
-// tracks.json lists each cover's three files ("views-128.webp", ...); next/image takes
-// one "{size}" pattern for them. Fails the build if a cover's files are named otherwise,
-// since the loader would then ask for files that don't exist.
 function coverPattern(raw: RawTrack): string {
     const pattern = `${MEDIA_URL}/covers/${raw.covers["512"].replace(/-512\.webp$/, "-{size}.webp")}`;
     for (const size of IMAGE_SIZES) {
