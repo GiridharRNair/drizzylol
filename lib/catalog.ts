@@ -60,7 +60,7 @@ function toTrack(raw: RawTrack): Track {
             : artistLine,
         featuredArtists.length > 0
             ? `feat. ${joinNames(featuredArtists)}`
-            : null
+            : null,
     ]
         .filter(Boolean)
         .join(" · ");
