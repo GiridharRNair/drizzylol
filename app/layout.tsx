@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { PlayerDock } from "@/components/player-bar";
 import { PlayerProvider } from "@/components/player-provider";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { SiteFooter } from "@/components/site-footer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ViewProvider } from "@/components/view-provider";
 import { getEraCounts, MEDIA_URL } from "@/lib/catalog";
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                                 <AppSidebar counts={counts} />
                                 <SidebarInset className="@container">
                                     {children}
+                                    <SiteFooter />
                                     <PlayerDock />
                                 </SidebarInset>
                             </SidebarProvider>
