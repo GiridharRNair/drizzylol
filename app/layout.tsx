@@ -46,19 +46,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 <TooltipProvider>
                     <PlayerProvider>
                         <ViewProvider>
-                            {/* Opens expanded on every visit. Collapsing it lasts across pages,
-                                since the root layout stays mounted, until the tab is reloaded. */}
                             <SidebarProvider
+                                open
                                 style={
                                     {
                                         "--sidebar-width": "18rem",
-                                        "--sidebar-width-icon": "3.5rem",
                                     } as React.CSSProperties
                                 }
                             >
                                 <AppSidebar counts={counts} />
-                                {/* A size container, so full-width pieces of a page (the search
-                                    bar) can span the area beside the sidebar, not the window. */}
                                 <SidebarInset className="@container">
                                     {children}
                                     <PlayerDock />

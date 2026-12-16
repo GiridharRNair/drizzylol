@@ -12,25 +12,18 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-    SidebarRail,
     useSidebar,
 } from "@/components/ui/sidebar";
 import { eraImage } from "@/lib/era-image";
 import { ERAS } from "@/lib/eras";
 import { cn } from "@/lib/utils";
 
-// Each link starts with a 36px square (cover or icon) that grows to fill the whole 40px
-// button when the sidebar collapses to icons (the 56px strip set in app/layout.tsx, less
-// the group's 8px padding either side). A fixed radius: the sidebar scales its radii up,
-// which would round these into circles.
-const SQUARE =
-    "size-9 shrink-0 rounded-[6px] group-data-[collapsible=icon]:size-10";
+// Each link starts with a 36px square (cover or icon). A fixed radius: the sidebar scales
+// its radii up, which would round these into circles.
+const SQUARE = "size-9 shrink-0 rounded-[6px]";
 
-// 48px rows, and 40px buttons when collapsed (overriding the sidebar's 32px). Collapsed,
-// the square covers the whole button and hides its active background, so the current
-// page gets a ring instead.
-const BUTTON =
-    "h-12 [&_svg]:size-5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:rounded-[6px] group-data-[collapsible=icon]:data-active:ring-2";
+// 48px rows.
+const BUTTON = "h-12 [&_svg]:size-5";
 
 const FEEDBACK_FORM = "https://forms.gle/TqaczRTp5HZaLjYE8";
 const COVER_ARTIST = "https://www.bandicootdesign.com/";
@@ -53,8 +46,8 @@ function Count({ children }: { children: number }) {
     );
 }
 
-// Toggled by the button next to the search (or ⌘/Ctrl+B, or the rail on its edge): on
-// desktop it collapses to icons, on phones it opens as a sheet.
+// Always open on desktop (app/layout.tsx holds it open). On phones it's a sheet, opened by
+// the button next to the search (or ⌘/Ctrl+B).
 // The eras are the fixed list in lib/eras.ts; `counts` (songs per era slug, from
 // tracks.json) fills in the numbers beside them.
 export function AppSidebar({ counts }: { counts: Record<string, number> }) {
@@ -66,10 +59,8 @@ export function AppSidebar({ counts }: { counts: Record<string, number> }) {
     const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
 
     return (
-        <Sidebar collapsible="icon">
-            {/* The sidebar stops this scrolling when collapsed; the bigger covers don't all fit
-                on shorter screens, so let it scroll vertically there too. */}
-            <SidebarContent className="group-data-[collapsible=icon]:overflow-y-auto">
+        <Sidebar>
+            <SidebarContent>
                 <SidebarGroup>
                     <SidebarMenu>
                         <SidebarMenuItem>
@@ -77,7 +68,6 @@ export function AppSidebar({ counts }: { counts: Record<string, number> }) {
                                 size="lg"
                                 className={BUTTON}
                                 isActive={pathname === "/"}
-                                tooltip="All songs"
                                 render={<Link href="/" onClick={close} />}
                             >
                                 <span
@@ -96,8 +86,7 @@ export function AppSidebar({ counts }: { counts: Record<string, number> }) {
                 </SidebarGroup>
                 <SidebarGroup>
                     <SidebarGroupLabel>Eras</SidebarGroupLabel>
-                    {/* Collapsed, the covers fill their buttons, so they need space between them. */}
-                    <SidebarMenu className="group-data-[collapsible=icon]:gap-2">
+                    <SidebarMenu>
                         {ERAS.map((era) => {
                             const href = `/era/${era.slug}`;
                             return (
@@ -106,7 +95,6 @@ export function AppSidebar({ counts }: { counts: Record<string, number> }) {
                                         size="lg"
                                         className={BUTTON}
                                         isActive={pathname === href}
-                                        tooltip={era.name}
                                         render={
                                             <Link href={href} onClick={close} />
                                         }
@@ -131,9 +119,8 @@ export function AppSidebar({ counts }: { counts: Record<string, number> }) {
                         })}
                     </SidebarMenu>
                 </SidebarGroup>
-                {/* Plain links after the eras, scrolling with them. Hidden when the sidebar is
-                    collapsed to icons; the phone sheet always shows them. */}
-                <SidebarGroup className="group-data-[collapsible=icon]:hidden">
+                {/* Plain links after the eras, scrolling with them. */}
+                <SidebarGroup>
                     <a
                         href={FEEDBACK_FORM}
                         target="_blank"
@@ -165,7 +152,6 @@ export function AppSidebar({ counts }: { counts: Record<string, number> }) {
                     </p>
                 </SidebarGroup>
             </SidebarContent>
-            <SidebarRail />
         </Sidebar>
     );
 }
