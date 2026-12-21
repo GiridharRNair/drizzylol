@@ -6,7 +6,7 @@ const GITHUB = "https://github.com/GiridharRNair/drizzylol";
 const COVER_ARTIST = "https://www.bandicootdesign.com/";
 
 const LEGAL_LINKS = [
-    { href: "/dmca", label: "DMCA Policy" },
+    { href: "/takedown", label: "Takedown Policy" },
     { href: "/terms", label: "Terms of Service" },
     { href: "/privacy", label: "Privacy Policy" },
 ];
