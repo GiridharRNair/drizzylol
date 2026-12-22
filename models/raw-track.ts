@@ -1,4 +1,3 @@
-// One entry of tracks.json, as the bucket serves it.
 export type RawTrack = {
     id: string;
     title: string;
