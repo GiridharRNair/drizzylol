@@ -35,9 +35,7 @@ app/          Pages, including the home page, era pages, and legal pages
 components/   UI components (player, song list, sidebar, search)
 lib/          Data loading, search, and image helpers
 models/       TypeScript types for tracks and eras
-art/eras/     Original era artwork
-public/eras/  Resized era artwork, made by `npm run era-art`
-scripts/      One-off build scripts
+public/eras/  Optimized era artwork and social preview images
 ```
 
 ## Development
