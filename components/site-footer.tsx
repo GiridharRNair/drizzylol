@@ -29,7 +29,7 @@ function External({ href, children }: { href: string; children: string }) {
 export function SiteFooter() {
     return (
         <footer className="mx-auto w-full max-w-screen-2xl space-y-4 px-4 py-6 text-sm text-muted-foreground md:px-6">
-            <div className="max-w-2xl text-balance">
+            <div className="max-w-2xl text-pretty">
                 <p>
                     Non-commercial and not affiliated with Drake or his record
                     label.
