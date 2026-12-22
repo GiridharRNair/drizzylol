@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+    - name: Song request or track correction
+      url: https://forms.gle/TqaczRTp5HZaLjYE8
+      about: The track list is not stored in this repository. Request songs or fix titles, dates, artists, and versions through the feedback form.
+    - name: Takedown request
+      url: mailto:hello@drizzy.lol
+      about: Artists and rights holders can email hello@drizzy.lol to have songs removed. No formal notice is needed.
+    - name: Security issue
+      url: https://github.com/GiridharRNair/drizzylol/security/policy
+      about: Report security issues privately as described in the security policy. Do not open a public issue.

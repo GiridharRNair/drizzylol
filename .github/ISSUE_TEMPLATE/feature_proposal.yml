@@ -1,0 +1,27 @@
+name: Feature proposal
+description: Suggest a new feature or larger change to discuss before building it.
+labels: ["enhancement"]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              For anything larger than a small fix, open a proposal first so we can agree on it before you build it. Song requests go through the feedback form, not here.
+    - type: textarea
+      id: problem
+      attributes:
+          label: What problem does this solve?
+      validations:
+          required: true
+    - type: textarea
+      id: proposal
+      attributes:
+          label: What do you propose?
+          description: Describe the change and how it would work. Mockups or sketches are welcome.
+      validations:
+          required: true
+    - type: checkboxes
+      id: contribute
+      attributes:
+          label: Contributing
+          options:
+              - label: I would like to open a pull request for this myself.

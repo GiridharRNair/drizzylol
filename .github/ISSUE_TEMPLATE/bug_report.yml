@@ -1,0 +1,45 @@
+name: Bug report
+description: Report something on the site that is broken or not working as expected.
+labels: ["bug"]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for reporting a bug. Song requests, track corrections, takedown requests, and security issues are not handled here. Use the links on the previous page for those.
+    - type: textarea
+      id: what-happened
+      attributes:
+          label: What happened?
+          description: Describe what you expected to happen and what happened instead.
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to reproduce
+          description: List the steps to make the bug happen, including the page URL.
+          placeholder: |
+              1. Go to https://drizzy.lol/...
+              2. Click ...
+              3. See ...
+      validations:
+          required: true
+    - type: input
+      id: environment
+      attributes:
+          label: Browser, device, and operating system
+          placeholder: Safari 18 on iPhone 15, iOS 18.2
+      validations:
+          required: true
+    - type: textarea
+      id: screenshots
+      attributes:
+          label: Screenshots or screen recording
+          description: Optional. Drag files here if they help show the problem.
+    - type: checkboxes
+      id: confirm
+      attributes:
+          label: Before submitting
+          options:
+              - label: This issue does not include links to or uploads of audio files.
+                required: true
