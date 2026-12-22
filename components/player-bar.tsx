@@ -67,7 +67,7 @@ function PlayerBar() {
 
     if (!track) return null;
 
-    // The API's duration fills in until the file's own metadata has loaded.
+    // Cloudflare's duration fills in until the file's own metadata has loaded.
     const length = duration || track.durationSeconds;
     const position = scrub ?? Math.min(time, length);
     const PlayPauseIcon = playing ? PauseIcon : PlayIcon;
