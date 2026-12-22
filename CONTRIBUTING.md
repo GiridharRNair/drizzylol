@@ -2,6 +2,8 @@
 
 Thanks for helping improve 6ix leaks. This guide covers what kinds of help are welcome and how to get a change merged.
 
+Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## What to contribute
 
 **Welcome in this repository:**
