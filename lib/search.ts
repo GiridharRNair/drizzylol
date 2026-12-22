@@ -56,7 +56,6 @@ function wordScore(term: string, word: string): number {
     return 0;
 }
 
-// `name` rather than `title`: the API's title already repeats the features and version.
 export function createSearch(tracks: Track[]): (query: string) => Track[] {
     const indexed = tracks.map((track) => ({
         track,
