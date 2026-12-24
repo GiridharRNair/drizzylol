@@ -12,8 +12,6 @@ type ViewProps = { tracks: Track[] };
 
 const EAGER_COVERS = 7;
 
-const DEFER_TILES_FROM = 28;
-
 export function SongGrid({ tracks }: ViewProps) {
     return (
         <div className="@container">
@@ -24,7 +22,6 @@ export function SongGrid({ tracks }: ViewProps) {
                         track={track}
                         eager={i < EAGER_COVERS}
                         highPriority={i === 0}
-                        deferred={i >= DEFER_TILES_FROM}
                     />
                 ))}
             </ul>
@@ -50,7 +47,6 @@ type ItemProps = {
     track: Track;
     eager: boolean;
     highPriority?: boolean;
-    deferred?: boolean;
 };
 
 type PlayState = "playing" | "paused" | null;
@@ -61,12 +57,12 @@ function usePlayState(track: Track): PlayState {
     return player.playing ? "playing" : "paused";
 }
 
-function SongTile({ track, eager, highPriority, deferred }: ItemProps) {
+function SongTile({ track, eager, highPriority }: ItemProps) {
     const { play } = usePlayer();
     const state = usePlayState(track);
 
     return (
-        <li className={cn("group/track min-w-0", deferred && "tile-deferred")}>
+        <li className="group/track min-w-0">
             <button
                 type="button"
                 onClick={() => play(track)}
@@ -154,6 +150,8 @@ export function Cover({
                     sizes={sizes}
                     loading={eager ? "eager" : "lazy"}
                     fetchPriority={highPriority ? "high" : undefined}
+                    // Async decoding can paint a cover late, flashing grey while scrolling on iOS.
+                    decoding="sync"
                     className="object-cover"
                 />
             ) : (
