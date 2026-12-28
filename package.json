@@ -13,9 +13,9 @@
     "scripts": {
         "dev": "next dev",
         "build": "next build",
-        "start": "next start",
+        "start": "serve out",
         "lint": "eslint",
-        "typecheck": "tsc --noEmit",
+        "typecheck": "next typegen && tsc --noEmit",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
         "test": "playwright test",
