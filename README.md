@@ -36,6 +36,7 @@ components/   UI components (player, song list, sidebar, search)
 lib/          Data loading, search, and image helpers
 models/       TypeScript types for tracks and eras
 public/eras/  Optimized era artwork and social preview images
+e2e/          Browser test, run on every pull request
 ```
 
 ## Development
@@ -47,6 +48,7 @@ npm install
 npm run dev     # start the dev server at http://localhost:3000
 npm run check   # typecheck, lint, and check formatting
 npm run build   # write the static site to out/
+npm start       # serve out/ locally
 ```
 
 ## Contributing
