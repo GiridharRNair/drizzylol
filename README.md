@@ -61,6 +61,9 @@ To report a security issue, follow [SECURITY.md](SECURITY.md). To learn what dat
 
 The source code is licensed under the [MIT License](LICENSE).
 
-The images in this repository, including the era artwork in `public/eras/`, the site icon, and the social preview images, are not covered by the MIT License. No permission is granted to reuse them, and any artwork they contain belongs to its respective owners.
-
-The license does not cover the music, song covers, or track data served from `media.drizzy.lol`. They are not in this repository and belong to their respective owners.
+This license covers the source code only. It does not cover the images in
+this repository, including but not limited to the files in `public/eras/`,
+`.github/og.png`, `app/icon.png`, `app/opengraph-image.gif`, and
+`app/twitter-image.png`. These images are not licensed under the MIT License,
+and no permission is granted to use, copy, modify, or distribute them. Any
+artwork they contain belongs to its respective owners.
