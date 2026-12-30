@@ -1,6 +1,12 @@
 "use client";
 
-import { PauseIcon, PlayIcon } from "lucide-react";
+import {
+    PauseIcon,
+    PlayIcon,
+    SkipBackIcon,
+    SkipForwardIcon,
+    type LucideIcon,
+} from "lucide-react";
 import { usePlayer } from "@/components/player-provider";
 import type { Playback } from "@/hooks/use-playback";
 import { Button } from "@/components/ui/button";
@@ -14,11 +20,15 @@ export function first(value: number | readonly number[]): number {
     return typeof value === "number" ? value : value[0];
 }
 
+type ControlProps = React.ComponentProps<typeof Button> & {
+    iconClassName?: string;
+};
+
 export function PlayButton({
     className,
     iconClassName = "size-5",
     ...props
-}: React.ComponentProps<typeof Button> & { iconClassName?: string }) {
+}: ControlProps) {
     const { playing, toggle } = usePlayer();
     const Icon = playing ? PauseIcon : PlayIcon;
     return (
@@ -35,6 +45,53 @@ export function PlayButton({
                 fill="currentColor"
                 strokeWidth={0}
             />
+        </Button>
+    );
+}
+
+export function PreviousButton(props: ControlProps) {
+    const { previous } = usePlayer();
+    return (
+        <SkipButton
+            icon={SkipBackIcon}
+            onClick={previous}
+            aria-label="Previous"
+            {...props}
+        />
+    );
+}
+
+export function NextButton(props: ControlProps) {
+    const { hasNext, next } = usePlayer();
+    return (
+        <SkipButton
+            icon={SkipForwardIcon}
+            onClick={next}
+            disabled={!hasNext}
+            aria-label="Next"
+            {...props}
+        />
+    );
+}
+
+function SkipButton({
+    icon: Icon,
+    className,
+    iconClassName = "size-4",
+    ...props
+}: ControlProps & { icon: LucideIcon }) {
+    return (
+        <Button
+            variant="ghost"
+            size="icon-lg"
+            focusableWhenDisabled
+            className={cn(
+                "rounded-full aria-disabled:opacity-50 aria-disabled:hover:bg-transparent",
+                className,
+            )}
+            {...props}
+        >
+            <Icon className={iconClassName} fill="currentColor" />
         </Button>
     );
 }
