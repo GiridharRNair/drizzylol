@@ -1,14 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { breakAudio, stubAudio } from "./fixtures/audio";
-
-// Songs are picked by position because the catalog is live and its titles change.
-function songButton(page: Page, index: number) {
-    return page
-        .getByRole("main")
-        .getByRole("listitem")
-        .nth(index)
-        .getByRole("button", { name: /^(Play|Pause) / });
-}
+import {
+    currentTime,
+    isPaused,
+    seekTo,
+    songButton,
+    startSong,
+} from "./fixtures/player";
 
 function playerBar(page: Page) {
     const bar = page
@@ -20,29 +18,6 @@ function playerBar(page: Page) {
         pause: bar.getByRole("button", { name: "Pause", exact: true }),
         seek: bar.getByRole("group", { name: "Seek" }).getByRole("slider"),
     };
-}
-
-function isPaused(page: Page) {
-    return page
-        .locator("audio")
-        .evaluate((audio: HTMLAudioElement) => audio.paused);
-}
-
-function currentTime(page: Page) {
-    return page
-        .locator("audio")
-        .evaluate((audio: HTMLAudioElement) => audio.currentTime);
-}
-
-async function startSong(page: Page, index: number) {
-    await songButton(page, index).click();
-    await expect.poll(() => currentTime(page)).toBeGreaterThan(0);
-}
-
-async function seekTo(page: Page, seconds: number) {
-    await page.locator("audio").evaluate((audio: HTMLAudioElement, seconds) => {
-        audio.currentTime = seconds;
-    }, seconds);
 }
 
 test.describe("with working audio", () => {
@@ -139,6 +114,34 @@ test.describe("with working audio", () => {
         await page.keyboard.press("ArrowRight");
         await expect.poll(() => currentTime(page)).toBeCloseTo(10.1);
     });
+
+    // Clicking a slider leaves it focused, and it's an <input> like the search box.
+    for (const name of ["Seek", "Volume"]) {
+        test(`Space still pauses after using the ${name} slider`, async ({
+            page,
+        }) => {
+            const { bar, pause, play } = playerBar(page);
+            await startSong(page, 0);
+            const slider = bar.getByRole("group", { name });
+            await slider.click();
+            await expect(slider.getByRole("slider")).toBeFocused();
+
+            await page.keyboard.press("Space");
+            await expect(play).toBeVisible();
+            expect(await isPaused(page)).toBe(true);
+
+            // The arrow keys still belong to the slider, so they don't skip 5 seconds.
+            await seekTo(page, 10);
+            await page.keyboard.press("ArrowRight");
+            await expect
+                .poll(() => currentTime(page))
+                .toBeCloseTo(name === "Seek" ? 10.1 : 10);
+
+            await page.keyboard.press("Space");
+            await expect(pause).toBeVisible();
+            expect(await isPaused(page)).toBe(false);
+        });
+    }
 
     test("the player stops when a song ends", async ({ page }) => {
         await startSong(page, 0);
