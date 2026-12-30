@@ -31,12 +31,13 @@ The site is a [Next.js](https://nextjs.org) app built as a static export and dep
 At build time, the site reads the track list from `media.drizzy.lol/tracks.json`. Audio files and song covers are served from `media.drizzy.lol` and are not part of this repository.
 
 ```
-app/          Pages, including the home page, era pages, and legal pages
-components/   UI components (player, song list, sidebar, search)
-lib/          Data loading, search, and image helpers
-models/       TypeScript types for tracks and eras
-public/eras/  Optimized era artwork and social preview images
-e2e/          Browser test, run on every pull request
+app/            Pages, including the home page, era pages, and legal pages
+components/     UI components (player, song list, sidebar, search)
+lib/            Data loading, search, and image helpers
+models/         TypeScript types for tracks and eras
+public/eras/    Optimized era artwork and social preview images
+tests/unit/     Unit tests for search and catalog logic, using a made-up catalog
+tests/browser/  Browser tests for the player, search, and views
 ```
 
 ## Development
@@ -45,10 +46,12 @@ You need [Node.js](https://nodejs.org) 24 and an internet connection, since the 
 
 ```bash
 npm install
-npm run dev     # start the dev server at http://localhost:3000
-npm run check   # typecheck, lint, and check formatting
-npm run build   # write the static site to out/
-npm start       # serve out/ locally
+npm run dev         # start the dev server at http://localhost:3000
+npm run check       # typecheck, lint, and check formatting
+npm run test:unit   # run the unit tests
+npm run test:browser # run the browser tests in a headless browser
+npm run build       # write the static site to out/
+npm start           # serve out/ locally
 ```
 
 ## Contributing

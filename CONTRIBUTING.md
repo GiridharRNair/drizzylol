@@ -49,8 +49,9 @@ You need [Node.js](https://nodejs.org) 24, npm, and an internet connection. The 
 3. Run the checks:
 
     ```bash
-    npm run check   # typecheck, lint, and check formatting
-    npm run build   # make sure the static export still builds
+    npm run check       # typecheck, lint, and check formatting
+    npm run test        # test the change with unit and browser tests
+    npm run build       # make sure the static export still builds
     ```
 
     If formatting fails, run `npm run format` to fix it.
@@ -66,13 +67,6 @@ In your pull request:
 - Explain what changed and why.
 - Link the related issue, if there is one.
 - Add before and after screenshots for any visible change.
-
-GitHub runs the checks on every pull request, plus a short browser test that finds a song, plays it, and changes pages. You don't need to run that test yourself, but if it fails and you want to try it locally:
-
-```bash
-npx playwright install chromium   # once
-npm test
-```
 
 A maintainer will review it, may ask for changes, and will merge it once it is ready. Every merge to `main` deploys to [drizzy.lol](https://drizzy.lol) automatically, so changes need to work before they land.
 
