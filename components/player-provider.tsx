@@ -58,6 +58,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const toggle = useCallback(() => {
         const audio = audioRef.current;
         if (!audio?.src) return;
+        // After a failed load, play() keeps failing until the file is requested again.
+        if (audio.error) audio.load();
         if (audio.paused) audio.play().catch(() => {});
         else audio.pause();
     }, []);
