@@ -15,6 +15,7 @@
 - [ ] I read [CONTRIBUTING.md](https://github.com/GiridharRNair/drizzylol/blob/main/CONTRIBUTING.md).
 - [ ] This pull request is focused on one thing.
 - [ ] `npm run check` passes.
+- [ ] `npm run test` passes.
 - [ ] `npm run build` succeeds.
 - [ ] I tested the change in the browser on a desktop and a narrow mobile-sized window.
 - [ ] I explained any new dependencies above.
