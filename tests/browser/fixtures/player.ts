@@ -26,6 +26,12 @@ export async function startSong(page: Page, index: number) {
     await expect.poll(() => currentTime(page)).toBeGreaterThan(0);
 }
 
+export async function expectPlaying(page: Page, index: number) {
+    await expect(songButton(page, index)).toHaveAccessibleName(/^Pause /);
+    await expect.poll(() => currentTime(page)).toBeGreaterThan(0);
+    expect(await isPaused(page)).toBe(false);
+}
+
 export async function seekTo(page: Page, seconds: number) {
     await page.locator("audio").evaluate((audio: HTMLAudioElement, seconds) => {
         audio.currentTime = seconds;

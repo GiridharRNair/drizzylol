@@ -22,6 +22,8 @@ function mobilePlayer(page: Page) {
         full,
         fullPlay: full.getByRole("button", { name: "Play", exact: true }),
         fullPause: full.getByRole("button", { name: "Pause", exact: true }),
+        fullPrevious: full.getByRole("button", { name: "Previous" }),
+        fullNext: full.getByRole("button", { name: "Next" }),
         close: full.getByRole("button", { name: "Close player" }),
         seek: full.getByRole("group", { name: "Seek" }).getByRole("slider"),
     };
@@ -86,6 +88,29 @@ test.describe("with working audio", () => {
         await expect(barPause).toBeVisible();
         expect(await isPaused(page)).toBe(false);
         await expect(full).toHaveCount(0);
+    });
+
+    test("only the full-screen player has next and previous, and they change the song it shows", async ({
+        page,
+    }) => {
+        const { bar, full, fullNext, fullPrevious } = mobilePlayer(page);
+        const titles = page
+            .getByRole("main")
+            .getByRole("listitem")
+            .locator("p:first-child");
+        const [first, second] = (await titles.allTextContents()).slice(0, 2);
+
+        // Like Spotify's, the bar has only play/pause until it is opened.
+        await expect(
+            bar.getByRole("button", { name: /^(Next|Previous)$/ }),
+        ).toHaveCount(0);
+        await openPlayer(page);
+        await expect(full).toHaveAccessibleName(first);
+        await fullNext.tap();
+        await expect(full).toHaveAccessibleName(second);
+        await fullPrevious.tap();
+        await expect(full).toHaveAccessibleName(first);
+        await expect.poll(() => currentTime(page)).toBeGreaterThan(0);
     });
 
     test("the bar's bottom border shows how far the song has played", async ({
@@ -182,8 +207,17 @@ test.describe("with working audio", () => {
     test("the player works with a keyboard and has an accessible name", async ({
         page,
     }) => {
-        const { barPause, close, full, fullPause, fullPlay, openButton, seek } =
-            mobilePlayer(page);
+        const {
+            barPause,
+            close,
+            full,
+            fullNext,
+            fullPause,
+            fullPlay,
+            fullPrevious,
+            openButton,
+            seek,
+        } = mobilePlayer(page);
         await barPause.tap();
         await seekTo(page, 10);
 
@@ -203,10 +237,15 @@ test.describe("with working audio", () => {
         await expect.poll(() => currentTime(page)).toBeCloseTo(10.1);
 
         await page.keyboard.press("Tab");
+        await expect(fullPrevious).toBeFocused();
+        await page.keyboard.press("Tab");
         await expect(fullPlay).toBeFocused();
         await page.keyboard.press("Space");
         await expect(fullPause).toBeVisible();
         expect(await isPaused(page)).toBe(false);
+
+        await page.keyboard.press("Tab");
+        await expect(fullNext).toBeFocused();
 
         // Focus stays inside the player until it closes.
         await page.keyboard.press("Tab");

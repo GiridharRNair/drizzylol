@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { breakAudio, stubAudio } from "./fixtures/audio";
 import {
     currentTime,
+    expectPlaying,
     isPaused,
     seekTo,
     songButton,
@@ -16,6 +17,8 @@ function playerBar(page: Page) {
         bar,
         play: bar.getByRole("button", { name: "Play", exact: true }),
         pause: bar.getByRole("button", { name: "Pause", exact: true }),
+        previous: bar.getByRole("button", { name: "Previous" }),
+        next: bar.getByRole("button", { name: "Next" }),
         seek: bar.getByRole("group", { name: "Seek" }).getByRole("slider"),
     };
 }
@@ -143,14 +146,191 @@ test.describe("with working audio", () => {
         });
     }
 
-    test("the player stops when a song ends", async ({ page }) => {
+    for (const [list, path] of [
+        ["all songs", "/"],
+        ["an era", "/era/views"],
+    ] as const) {
+        test(`next and previous move through ${list} in page order`, async ({
+            page,
+        }) => {
+            const { next, previous } = playerBar(page);
+            await page.goto(path);
+            await startSong(page, 0);
+
+            await next.click();
+            await expectPlaying(page, 1);
+            await next.click();
+            await expectPlaying(page, 2);
+            await previous.click();
+            await expectPlaying(page, 1);
+        });
+    }
+
+    test("previous restarts a song that is more than 3 seconds in", async ({
+        page,
+    }) => {
+        const { pause, previous } = playerBar(page);
+        await startSong(page, 1);
+        await pause.click();
+        await seekTo(page, 10);
+
+        await previous.click();
+        await expectPlaying(page, 1);
+        expect(await currentTime(page)).toBeLessThan(3);
+
+        await previous.click();
+        await expectPlaying(page, 0);
+    });
+
+    test("previous restarts the first song however far in it is", async ({
+        page,
+    }) => {
+        const { pause, previous } = playerBar(page);
+        await startSong(page, 0);
+        await pause.click();
+        await seekTo(page, 2.5);
+
+        await previous.click();
+        await expectPlaying(page, 0);
+        expect(await currentTime(page)).toBeLessThan(2.5);
+    });
+
+    test("the next song plays when one ends", async ({ page }) => {
         await startSong(page, 0);
         await seekTo(page, 29.5);
 
-        await expect(playerBar(page).play).toBeVisible();
-        await expect(songButton(page, 0)).toHaveAccessibleName(/^Play /);
-        await expect(songButton(page, 1)).toHaveAccessibleName(/^Play /);
+        await expectPlaying(page, 1);
+        expect(await currentTime(page)).toBeLessThan(29);
     });
+
+    test("dragging a paused song to its end doesn't start the next one", async ({
+        page,
+    }) => {
+        const { pause, play } = playerBar(page);
+        await startSong(page, 0);
+        await pause.click();
+        await seekTo(page, 30);
+        // The spec fires this even though the song is paused, but Chromium doesn't.
+        await page
+            .locator("audio")
+            .evaluate((audio) => audio.dispatchEvent(new Event("ended")));
+
+        await expect(play).toBeVisible();
+        expect(await isPaused(page)).toBe(true);
+        expect(await currentTime(page)).toBe(30);
+    });
+
+    test("next is disabled on the last song, and playback stops after it", async ({
+        page,
+    }) => {
+        const { next, play } = playerBar(page);
+        await startSong(page, -2);
+        await next.focus();
+        await page.keyboard.press("Enter");
+        await expectPlaying(page, -1);
+        await expect(next).toBeDisabled();
+        await expect(next).toBeFocused();
+
+        await seekTo(page, 29.5);
+        await expect(play).toBeVisible();
+        await expect(songButton(page, -1)).toHaveAccessibleName(/^Play /);
+        expect(await isPaused(page)).toBe(true);
+    });
+
+    test("a search result continues through every song, not just the results", async ({
+        page,
+    }) => {
+        const songs = page.getByRole("main").getByRole("listitem");
+        const search = page.getByRole("searchbox");
+        const total = await songs.count();
+        const firstWord = (
+            await songs.first().locator("p").first().innerText()
+        ).split(" ")[0];
+
+        // Nothing follows the last result, so next would be disabled if it used the results.
+        await search.fill(firstWord);
+        await expect(songs).not.toHaveCount(total);
+        await startSong(page, -1);
+        await search.fill("");
+        await expect(songs).toHaveCount(total);
+
+        const index = await songs.evaluateAll((items) =>
+            items.findIndex((item) =>
+                item.querySelector('button[aria-label^="Pause "]'),
+            ),
+        );
+        await playerBar(page).next.click();
+        await expectPlaying(page, index + 1);
+    });
+
+    test("changing pages doesn't change what plays next", async ({ page }) => {
+        await startSong(page, 0);
+        await page.getByRole("link", { name: /^Views/ }).click();
+        await expect(
+            page.getByRole("heading", { name: "Views" }),
+        ).toBeVisible();
+
+        await playerBar(page).next.click();
+        await page.locator('a[href="/"]').first().click();
+        await expect(
+            page.getByRole("heading", { name: "All songs" }),
+        ).toBeAttached();
+        await expectPlaying(page, 1);
+    });
+});
+
+// Playwright can't press a lock screen or headphone button, so this calls what they call.
+test("lock screen and headphone buttons skip songs", async ({ page }) => {
+    await page.addInitScript(() => {
+        const handlers: Record<string, unknown> = {};
+        navigator.mediaSession.setActionHandler = (action, handler) => {
+            handlers[action] = handler;
+        };
+        Object.assign(window, { mediaHandlers: handlers });
+    });
+    const press = (action: MediaSessionAction) =>
+        page.evaluate((action) => {
+            const { mediaHandlers } = window as unknown as {
+                mediaHandlers: Record<string, (() => void) | null>;
+            };
+            mediaHandlers[action]?.();
+            return Boolean(mediaHandlers[action]);
+        }, action);
+
+    await stubAudio(page);
+    await page.goto("/");
+    await startSong(page, -2);
+
+    expect(await press("nexttrack")).toBe(true);
+    await expectPlaying(page, -1);
+    expect(await press("nexttrack")).toBe(false);
+
+    await playerBar(page).pause.click();
+    await seekTo(page, 0);
+    expect(await press("previoustrack")).toBe(true);
+    await expectPlaying(page, -2);
+    // iOS shows these instead of next and previous if they are set.
+    expect(await press("seekforward")).toBe(false);
+    expect(await press("seekbackward")).toBe(false);
+});
+
+test("autoplay stops with a message when the next song fails to load", async ({
+    page,
+}) => {
+    await stubAudio(page);
+    await page.goto("/");
+    await startSong(page, 0);
+    await breakAudio(page);
+    await seekTo(page, 29.5);
+
+    const { bar, next, play } = playerBar(page);
+    await expect(bar.getByText("Couldn't play this song")).toBeVisible();
+    await expect(play).toBeVisible();
+    await expect(songButton(page, 1)).toHaveAccessibleName(/^Play /);
+
+    await stubAudio(page);
+    await next.click();
+    await expectPlaying(page, 2);
 });
 
 test("a song that fails to load says so and can be retried", async ({

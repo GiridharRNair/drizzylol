@@ -8,11 +8,14 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Track } from "@/models/track";
 
-type ViewProps = { tracks: Track[] };
+type ViewProps = {
+    tracks: Track[];
+    list: Track[];
+};
 
 const EAGER_COVERS = 7;
 
-export function SongGrid({ tracks }: ViewProps) {
+export function SongGrid({ tracks, list }: ViewProps) {
     return (
         <div className="@container">
             <ul className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-x-4 gap-y-6 [--cols:2] @md:[--cols:3] @2xl:[--cols:4] @4xl:[--cols:5] @6xl:[--cols:6] @7xl:[--cols:7]">
@@ -20,6 +23,7 @@ export function SongGrid({ tracks }: ViewProps) {
                     <SongTile
                         key={track.id}
                         track={track}
+                        list={list}
                         eager={i < EAGER_COVERS}
                         highPriority={i === 0}
                     />
@@ -29,13 +33,14 @@ export function SongGrid({ tracks }: ViewProps) {
     );
 }
 
-export function SongList({ tracks }: ViewProps) {
+export function SongList({ tracks, list }: ViewProps) {
     return (
         <ul className="-mx-2 flex flex-col">
             {tracks.map((track, i) => (
                 <SongRow
                     key={track.id}
                     track={track}
+                    list={list}
                     eager={i < EAGER_COVERS}
                 />
             ))}
@@ -45,6 +50,7 @@ export function SongList({ tracks }: ViewProps) {
 
 type ItemProps = {
     track: Track;
+    list: Track[];
     eager: boolean;
     highPriority?: boolean;
 };
@@ -57,7 +63,7 @@ function usePlayState(track: Track): PlayState {
     return player.playing ? "playing" : "paused";
 }
 
-function SongTile({ track, eager, highPriority }: ItemProps) {
+function SongTile({ track, list, eager, highPriority }: ItemProps) {
     const { play } = usePlayer();
     const state = usePlayState(track);
 
@@ -65,7 +71,7 @@ function SongTile({ track, eager, highPriority }: ItemProps) {
         <li className="group/track min-w-0">
             <button
                 type="button"
-                onClick={() => play(track)}
+                onClick={() => play(track, list)}
                 aria-label={`${state === "playing" ? "Pause" : "Play"} ${track.title}`}
                 className="group/play block w-full rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
@@ -87,7 +93,7 @@ function SongTile({ track, eager, highPriority }: ItemProps) {
     );
 }
 
-function SongRow({ track, eager }: ItemProps) {
+function SongRow({ track, list, eager }: ItemProps) {
     const { play } = usePlayer();
     const state = usePlayState(track);
 
@@ -100,7 +106,7 @@ function SongRow({ track, eager }: ItemProps) {
         >
             <button
                 type="button"
-                onClick={() => play(track)}
+                onClick={() => play(track, list)}
                 aria-label={`${state === "playing" ? "Pause" : "Play"} ${track.title}`}
                 className="group/play flex min-w-0 flex-1 items-center gap-3 rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >

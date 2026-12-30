@@ -31,7 +31,7 @@ export function SearchableSongList({
             </div>
             {header}
             {shown.length > 0 ? (
-                <Songs tracks={shown} />
+                <Songs tracks={shown} list={tracks} />
             ) : (
                 <p className="py-24 text-center text-sm text-muted-foreground">
                     No songs
