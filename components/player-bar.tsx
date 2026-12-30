@@ -1,155 +1,76 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { PauseIcon, PlayIcon, Volume2Icon, VolumeXIcon } from "lucide-react";
+import { Volume2Icon, VolumeXIcon } from "lucide-react";
 import { Marquee } from "@/components/marquee";
+import { MobilePlayer } from "@/components/mobile-player";
+import {
+    first,
+    LOAD_ERROR,
+    PlayButton,
+    SeekSlider,
+} from "@/components/player-controls";
 import { usePlayer } from "@/components/player-provider";
-import { Cover } from "@/components/song-list";
+import { Cover, SongName } from "@/components/song-list";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { usePlayback } from "@/hooks/use-playback";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { formatTime } from "@/lib/time";
-
-// Base UI hands back a number or an array depending on how `value` was passed.
-function first(value: number | readonly number[]): number {
-    return typeof value === "number" ? value : value[0];
-}
+import type { Track } from "@/models/track";
 
 export function PlayerDock() {
     const { track } = usePlayer();
+    const isMobile = useIsMobile();
     if (!track) return null;
-    return (
+    return isMobile ? (
+        <MobilePlayer track={track} />
+    ) : (
         <footer className="sticky bottom-0 z-20 border-t bg-background/90 backdrop-blur-md">
-            <PlayerBar />
+            <PlayerBar track={track} />
         </footer>
     );
 }
 
-function PlayerBar() {
-    const { track, playing, audioRef, toggle } = usePlayer();
-    const [time, setTime] = useState(0);
-    const [duration, setDuration] = useState(0);
-    // While dragging the seek bar, show where it will land instead of the playhead.
-    const [scrub, setScrub] = useState<number | null>(null);
-    const [volume, setVolume] = useState(1);
-    const [muted, setMuted] = useState(false);
-    const [failed, setFailed] = useState(false);
-
-    useEffect(() => {
-        const audio = audioRef.current;
-        if (!audio) return;
-        const sync = () => {
-            setTime(audio.currentTime);
-            setDuration(Number.isFinite(audio.duration) ? audio.duration : 0);
-            setVolume(audio.volume);
-            setMuted(audio.muted);
-        };
-        const onLoad = () => {
-            setFailed(false);
-            sync();
-        };
-        const onError = () => setFailed(true);
-        const events: [string, () => void][] = [
-            ["timeupdate", sync],
-            ["durationchange", sync],
-            ["seeked", sync],
-            ["volumechange", sync],
-            ["loadstart", onLoad],
-            ["error", onError],
-        ];
-        sync();
-        for (const [name, handler] of events)
-            audio.addEventListener(name, handler);
-        return () => {
-            for (const [name, handler] of events)
-                audio.removeEventListener(name, handler);
-        };
-    }, [audioRef]);
-
-    if (!track) return null;
-
-    // Cloudflare's duration fills in until the file's own metadata has loaded.
-    const length = duration || track.durationSeconds;
-    const position = scrub ?? Math.min(time, length);
-    const PlayPauseIcon = playing ? PauseIcon : PlayIcon;
+function PlayerBar({ track }: { track: Track }) {
+    const { audioRef } = usePlayer();
+    const playback = usePlayback();
+    const { position, length, volume, muted, failed } = playback;
 
     return (
-        // Desktop: equal side columns, so the play button and seek bar sit in the middle.
-        <div className="mx-auto flex w-full max-w-screen-2xl flex-wrap items-center gap-x-3 gap-y-1 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] md:gap-6 md:px-6">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="mx-auto grid w-full max-w-screen-2xl grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-6 px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="flex min-w-0 items-center gap-3">
                 <Cover
                     src={track.cover}
                     sizes="40px"
                     eager
                     className="size-10 shrink-0 rounded-sm"
                 />
-                {/* Keyed so the marquees re-measure for each song. */}
                 <div key={track.id} className="min-w-0">
                     <p className="text-sm">
                         <Marquee always>
-                            {track.name}
-                            {track.version && (
-                                <span className="text-muted-foreground">
-                                    {" "}
-                                    [{track.version}]
-                                </span>
-                            )}
+                            <SongName track={track} />
                         </Marquee>
                     </p>
                     <p className="text-xs text-muted-foreground">
                         <Marquee key={String(failed)} always>
-                            {failed
-                                ? "Couldn't play this song"
-                                : track.subtitle}
+                            {failed ? LOAD_ERROR : track.subtitle}
                         </Marquee>
                     </p>
                 </div>
             </div>
-
-            {/* On phones `contents`: the button stays beside the song and the seek bar wraps below. */}
-            <div className="contents md:flex md:w-full md:max-w-2xl md:items-center md:gap-3 md:justify-self-center">
-                <Button
-                    variant="ghost"
-                    size="icon-lg"
-                    className="rounded-full"
-                    onClick={toggle}
-                    aria-label={playing ? "Pause" : "Play"}
-                >
-                    <PlayPauseIcon
-                        className="size-5"
-                        fill="currentColor"
-                        strokeWidth={0}
-                    />
-                </Button>
-
-                <div className="flex basis-full items-center gap-3 md:flex-1 md:basis-auto">
+            <div className="flex w-full max-w-2xl items-center gap-3 justify-self-center">
+                <PlayButton />
+                <div className="flex flex-1 items-center gap-3">
                     <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">
                         {formatTime(position)}
                     </span>
-                    <Slider
-                        aria-label="Seek"
-                        min={0}
-                        max={length || 1}
-                        step={0.1}
-                        value={[position]}
-                        getAriaValueText={(_, value) =>
-                            `${formatTime(value)} of ${formatTime(length)}`
-                        }
-                        disabled={!length}
-                        onValueChange={(value) => setScrub(first(value))}
-                        onValueCommitted={(value) => {
-                            if (audioRef.current)
-                                audioRef.current.currentTime = first(value);
-                            setScrub(null);
-                        }}
-                    />
+                    <SeekSlider playback={playback} />
                     <span className="w-10 text-xs text-muted-foreground tabular-nums">
                         {formatTime(length)}
                     </span>
                 </div>
             </div>
-
-            {/* Phones set volume with their hardware buttons, and iOS ignores it anyway. */}
-            <div className="hidden w-36 items-center gap-2 pointer-fine:md:flex md:justify-self-end">
+            <div className="hidden w-36 items-center gap-2 justify-self-end pointer-fine:flex">
                 <Button
                     variant="ghost"
                     size="icon-sm"

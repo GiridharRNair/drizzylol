@@ -34,20 +34,20 @@ export function usePlayer(): Player {
     return player;
 }
 
+// Base UI's sliders focus a hidden range input, which isn't something you type in.
+const SLIDER = 'input[type="range"]';
+
 function isTyping(target: EventTarget | null): boolean {
     return (
         target instanceof HTMLElement &&
         (target.isContentEditable ||
-            target.closest("input, textarea, select") !== null)
+            target.closest(`input:not(${SLIDER}), textarea, select`) !== null)
     );
 }
 
 // Arrow keys still move a focused slider (seek or volume) instead of seeking twice.
 function ownsArrowKeys(target: EventTarget | null): boolean {
-    return (
-        target instanceof HTMLElement &&
-        target.closest('[role="slider"]') !== null
-    );
+    return target instanceof HTMLElement && target.closest(SLIDER) !== null;
 }
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {

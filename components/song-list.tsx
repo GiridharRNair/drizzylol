@@ -191,18 +191,26 @@ function PlayOverlay({
     );
 }
 
+export function SongName({ track }: { track: Track }) {
+    return (
+        <>
+            {track.name}
+            {track.version && (
+                <span className="text-muted-foreground">
+                    {" "}
+                    [{track.version}]
+                </span>
+            )}
+        </>
+    );
+}
+
 function SongText({ track, current }: { track: Track; current: boolean }) {
     return (
         <div className="min-w-0 flex-1">
             <p className="text-sm">
                 <Marquee always={current}>
-                    {track.name}
-                    {track.version && (
-                        <span className="text-muted-foreground">
-                            {" "}
-                            [{track.version}]
-                        </span>
-                    )}
+                    <SongName track={track} />
                 </Marquee>
             </p>
             <p className="text-xs text-muted-foreground">
