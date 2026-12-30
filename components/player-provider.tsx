@@ -13,15 +13,18 @@ import { IMAGE_SIZES, sized } from "@/lib/image";
 import type { Track } from "@/models/track";
 
 const SEEK_STEP_SECONDS = 5;
+const RESTART_AFTER_SECONDS = 3;
 
 type Player = {
     track: Track | null;
     playing: boolean;
     audioRef: RefObject<HTMLAudioElement | null>;
-    // One song at a time, no queue: playing another song replaces this one, and the
-    // player stops when a song ends. Playing the current song again toggles it.
-    play: (track: Track) => void;
+    // The list decides what plays next, and stays the same while browsing other pages.
+    play: (track: Track, list: Track[]) => void;
     toggle: () => void;
+    hasNext: boolean;
+    next: () => void;
+    previous: () => void;
     seekBy: (seconds: number) => void;
 };
 
@@ -52,8 +55,14 @@ function ownsArrowKeys(target: EventTarget | null): boolean {
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audioRef = useRef<HTMLAudioElement>(null);
-    const [track, setTrack] = useState<Track | null>(null);
+    const [current, setCurrent] = useState<{
+        list: Track[];
+        index: number;
+    } | null>(null);
     const [playing, setPlaying] = useState(false);
+
+    const track = current && current.list[current.index];
+    const hasNext = current !== null && current.index < current.list.length - 1;
 
     const toggle = useCallback(() => {
         const audio = audioRef.current;
@@ -74,18 +83,35 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         );
     }, []);
 
+    const start = useCallback((list: Track[], index: number) => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        // Started inside the click handler so mobile browsers count it as user-initiated.
+        audio.src = list[index].stream;
+        audio.play().catch(() => {});
+        setCurrent({ list, index });
+    }, []);
+
     const play = useCallback(
-        (song: Track) => {
-            const audio = audioRef.current;
-            if (!audio) return;
-            if (track?.id === song.id) return toggle();
-            // Started inside the click handler so mobile browsers count it as user-initiated.
-            audio.src = song.stream;
-            audio.play().catch(() => {});
-            setTrack(song);
+        (song: Track, list: Track[]) => {
+            if (track?.id === song.id) toggle();
+            else start(list, list.indexOf(song));
         },
-        [track, toggle],
+        [track, toggle, start],
     );
+
+    const next = useCallback(() => {
+        if (current && hasNext) start(current.list, current.index + 1);
+    }, [current, hasNext, start]);
+
+    const previous = useCallback(() => {
+        const audio = audioRef.current;
+        if (!audio || !current) return;
+        if (current.index > 0 && audio.currentTime <= RESTART_AFTER_SECONDS)
+            return start(current.list, current.index - 1);
+        audio.currentTime = 0;
+        if (audio.paused) toggle();
+    }, [current, start, toggle]);
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
@@ -121,7 +147,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             title: track.title,
             artist: track.artistLine,
             album: track.era.name,
-            // Every size, so the system picks what fits its lock screen or notification.
             artwork: IMAGE_SIZES.map((size) => ({
                 src: sized(track.cover, size),
                 sizes: `${size}x${size}`,
@@ -136,20 +161,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             ["play", () => audio?.play().catch(() => {})],
             ["pause", () => audio?.pause()],
             [
-                "seekbackward",
-                (d) => seekBy(-(d.seekOffset ?? SEEK_STEP_SECONDS)),
-            ],
-            ["seekforward", (d) => seekBy(d.seekOffset ?? SEEK_STEP_SECONDS)],
-            [
                 "seekto",
                 (d) => {
                     if (audio && d.seekTime != null)
                         audio.currentTime = d.seekTime;
                 },
             ],
-            // No queue, so there's nothing to skip to.
-            ["previoustrack", null],
-            ["nexttrack", null],
+            ["previoustrack", previous],
+            ["nexttrack", hasNext ? next : null],
         ];
         for (const [action, handler] of handlers) {
             try {
@@ -158,18 +177,34 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
                 // Browsers throw for actions they don't support.
             }
         }
-    }, [track, seekBy]);
+    }, [track, hasNext, next, previous]);
 
     return (
         <PlayerContext
-            value={{ track, playing, audioRef, play, toggle, seekBy }}
+            value={{
+                track,
+                playing,
+                audioRef,
+                play,
+                toggle,
+                hasNext,
+                next,
+                previous,
+                seekBy,
+            }}
         >
             {children}
             <audio
                 ref={audioRef}
                 preload="auto"
                 onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
+                onPause={(event) => {
+                    setPlaying(false);
+                    // A song that plays to its end pauses just before "ended" fires. By the
+                    // spec, "ended" also fires when a paused song is dragged to its end,
+                    // which shouldn't start the next one.
+                    if (event.currentTarget.ended) next();
+                }}
                 onEnded={() => setPlaying(false)}
             />
         </PlayerContext>
