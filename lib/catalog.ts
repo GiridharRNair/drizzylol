@@ -30,7 +30,7 @@ export async function getEra(slug: string): Promise<Era | null> {
             (a, b) =>
                 (a.date ?? "").localeCompare(b.date ?? "") || byTitle(a, b),
         );
-    return { ...era, trackCount: tracks.length, tracks };
+    return { ...era, tracks };
 }
 
 function byTitle(a: Track, b: Track): number {
