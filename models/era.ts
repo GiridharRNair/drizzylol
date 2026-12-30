@@ -5,10 +5,6 @@ export type EraRef = {
     slug: string;
 };
 
-export type EraSummary = EraRef & {
-    trackCount: number;
-};
-
-export type Era = EraSummary & {
+export type Era = EraRef & {
     tracks: Track[];
 };
