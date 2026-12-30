@@ -3,7 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const SITE_URL = "http://localhost:3100";
 
 export default defineConfig({
-    testDir: "./e2e",
+    testDir: "./tests/browser",
     forbidOnly: !!process.env.CI,
     timeout: 60_000,
     expect: { timeout: 15_000 },
