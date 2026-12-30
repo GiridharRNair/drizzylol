@@ -5,7 +5,9 @@ import { ChevronDownIcon } from "lucide-react";
 import { Marquee } from "@/components/marquee";
 import {
     LOAD_ERROR,
+    NextButton,
     PlayButton,
+    PreviousButton,
     SeekSlider,
 } from "@/components/player-controls";
 import { Cover, SongName } from "@/components/song-list";
@@ -79,6 +81,9 @@ function FullScreenPlayer({
     playback: Playback;
 }) {
     const { position, length, failed } = playback;
+    const detail = failed
+        ? LOAD_ERROR
+        : [...track.mainArtists, ...track.featuredArtists].join(", ");
 
     return (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -106,18 +111,13 @@ function FullScreenPlayer({
 
                 <div className="mx-auto w-full max-w-lg min-w-0 landscape:flex-1">
                     <DrawerTitle className="text-xl">
-                        <Marquee always>
+                        <Marquee key={track.id} always>
                             <SongName track={track} />
                         </Marquee>
                     </DrawerTitle>
                     <DrawerDescription aria-live="polite" className="text-base">
-                        <Marquee key={String(failed)} always>
-                            {failed
-                                ? LOAD_ERROR
-                                : [
-                                      ...track.mainArtists,
-                                      ...track.featuredArtists,
-                                  ].join(", ")}
+                        <Marquee key={detail} always>
+                            {detail}
                         </Marquee>
                     </DrawerDescription>
 
@@ -130,11 +130,19 @@ function FullScreenPlayer({
                         <span>{formatTime(length)}</span>
                     </div>
 
-                    <div className="mt-4 flex justify-center">
+                    <div className="mt-4 flex items-center justify-center gap-6">
+                        <PreviousButton
+                            className="size-14"
+                            iconClassName="size-6"
+                        />
                         <PlayButton
                             variant="default"
                             className="size-16"
                             iconClassName="size-7"
+                        />
+                        <NextButton
+                            className="size-14"
+                            iconClassName="size-6"
                         />
                     </div>
                 </div>
