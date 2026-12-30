@@ -37,9 +37,15 @@ function byTitle(a: Track, b: Track): number {
     return a.title.localeCompare(b.title);
 }
 
-function albumEra(album: string): EraRef {
-    const name = album.replace(/ Era$/, "");
-    return { name, slug: slugify(name) };
+function albumEra(raw: RawTrack): EraRef {
+    const slug = slugify(raw.album.replace(/ Era$/, ""));
+    const era = ERAS.find((era) => era.slug === slug);
+    if (!era) {
+        throw new Error(
+            `"${raw.title}" has an era that isn't in lib/eras.ts: "${raw.album}"`,
+        );
+    }
+    return era;
 }
 
 function toTrack(raw: RawTrack): Track {
@@ -74,7 +80,7 @@ function toTrack(raw: RawTrack): Track {
         featuredArtists,
         artistLine,
         subtitle,
-        era: albumEra(raw.album),
+        era: albumEra(raw),
         date: raw.date,
         duration: formatDuration(raw.duration_seconds),
         durationSeconds: raw.duration_seconds,

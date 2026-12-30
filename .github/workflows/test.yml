@@ -23,10 +23,12 @@ jobs:
               run: npm ci
             - name: Typecheck, lint, and check formatting
               run: npm run check
+            - name: Run unit tests
+              run: npm run test:unit
             - name: Install Chromium
               run: npx playwright install --with-deps --only-shell chromium
             - name: Build the site and test it in a browser
-              run: npm test
+              run: npm run test:browser
             - name: Upload test report
               if: failure()
               uses: actions/upload-artifact@v4

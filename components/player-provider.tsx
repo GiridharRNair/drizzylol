@@ -50,8 +50,6 @@ function ownsArrowKeys(target: EventTarget | null): boolean {
     );
 }
 
-// Lives in the root layout, which doesn't re-render on navigation, so the song keeps
-// playing while moving between the home page and any era.
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audioRef = useRef<HTMLAudioElement>(null);
     const [track, setTrack] = useState<Track | null>(null);
@@ -60,6 +58,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const toggle = useCallback(() => {
         const audio = audioRef.current;
         if (!audio?.src) return;
+        // After a failed load, play() keeps failing until the file is requested again.
+        if (audio.error) audio.load();
         if (audio.paused) audio.play().catch(() => {});
         else audio.pause();
     }, []);
