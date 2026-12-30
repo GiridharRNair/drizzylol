@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { ChevronDownIcon } from "lucide-react";
 import { Marquee } from "@/components/marquee";
 import {
@@ -57,8 +58,8 @@ export function MobilePlayer({ track }: { track: Track }) {
                     <span
                         data-slot="player-progress"
                         aria-hidden
-                        className="pointer-events-none absolute -inset-px rounded-[inherit] border-b-2 border-primary"
-                        style={{ clipPath: `inset(0 ${100 - played}% 0 0)` }}
+                        className="pointer-events-none absolute -inset-px rounded-[inherit] border-b-2 border-primary mask-[linear-gradient(to_right,black_var(--played),transparent_var(--played))]"
+                        style={{ "--played": `${played}%` } as CSSProperties}
                     />
                 </div>
             </footer>
