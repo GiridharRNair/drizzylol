@@ -50,8 +50,6 @@ function ownsArrowKeys(target: EventTarget | null): boolean {
     );
 }
 
-// Lives in the root layout, which doesn't re-render on navigation, so the song keeps
-// playing while moving between the home page and any era.
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audioRef = useRef<HTMLAudioElement>(null);
     const [track, setTrack] = useState<Track | null>(null);
