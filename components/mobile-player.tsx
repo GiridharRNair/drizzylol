@@ -9,6 +9,7 @@ import {
     PlayButton,
     PreviousButton,
     SeekSlider,
+    ShuffleButton,
 } from "@/components/player-controls";
 import { Cover, SongName } from "@/components/song-list";
 import { Button } from "@/components/ui/button";
@@ -130,7 +131,11 @@ function FullScreenPlayer({
                         <span>{formatTime(length)}</span>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-center gap-6">
+                    <div className="mx-auto mt-4 flex max-w-sm items-center justify-between">
+                        <ShuffleButton
+                            className="size-12"
+                            iconClassName="size-6"
+                        />
                         <PreviousButton
                             className="size-14"
                             iconClassName="size-6"
@@ -144,6 +149,8 @@ function FullScreenPlayer({
                             className="size-14"
                             iconClassName="size-6"
                         />
+                        {/* This space will be replaced with the repeat button */}
+                        <span className="w-12" />
                     </div>
                 </div>
             </div>
