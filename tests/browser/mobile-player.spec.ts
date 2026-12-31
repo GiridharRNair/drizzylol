@@ -27,6 +27,7 @@ function mobilePlayer(page: Page) {
         fullNext: full.getByRole("button", { name: "Next" }),
         fullRepeat: full.getByRole("button", { name: /^Repeat/ }),
         close: full.getByRole("button", { name: "Close player" }),
+        queue: full.getByRole("button", { name: "Queue" }),
         seek: full.getByRole("group", { name: "Seek" }).getByRole("slider"),
     };
 }
@@ -268,6 +269,7 @@ test.describe("with working audio", () => {
             fullRepeat,
             fullShuffle,
             openButton,
+            queue,
             seek,
         } = mobilePlayer(page);
         await barPause.tap();
@@ -282,6 +284,8 @@ test.describe("with working audio", () => {
 
         await page.keyboard.press("Tab");
         await expect(close).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(queue).toBeFocused();
         await page.keyboard.press("Tab");
         await expect(seek).toBeFocused();
         await expect(seek).toHaveAccessibleName("Seek");
