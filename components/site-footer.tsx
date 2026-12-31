@@ -1,7 +1,7 @@
 import Link from "next/link";
+import { DISCORD, FEEDBACK_FORM } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
-const FEEDBACK_FORM = "https://forms.gle/TqaczRTp5HZaLjYE8";
 const GITHUB = "https://github.com/GiridharRNair/drizzylol";
 const COVER_ARTIST = "https://www.bandicootdesign.com/";
 
@@ -42,6 +42,7 @@ export function SiteFooter() {
             <nav aria-label="Footer" className="flex justify-between gap-3">
                 <div className="flex flex-col items-start *:py-1">
                     <External href={FEEDBACK_FORM}>Feedback Form</External>
+                    <External href={DISCORD}>Discord</External>
                     <External href={GITHUB}>GitHub</External>
                     <p>
                         Cover art by{" "}

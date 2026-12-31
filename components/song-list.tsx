@@ -6,20 +6,25 @@ import { Marquee } from "@/components/marquee";
 import { usePlayer } from "@/components/player-provider";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { Collection } from "@/models/collection";
 import type { Track } from "@/models/track";
 
-type ViewProps = { tracks: Track[] };
+type ViewProps = {
+    shown: Track[];
+    collection: Collection;
+};
 
 const EAGER_COVERS = 7;
 
-export function SongGrid({ tracks }: ViewProps) {
+export function SongGrid({ shown, collection }: ViewProps) {
     return (
         <div className="@container">
             <ul className="grid grid-cols-[repeat(var(--cols),minmax(0,1fr))] gap-x-4 gap-y-6 [--cols:2] @md:[--cols:3] @2xl:[--cols:4] @4xl:[--cols:5] @6xl:[--cols:6] @7xl:[--cols:7]">
-                {tracks.map((track, i) => (
+                {shown.map((track, i) => (
                     <SongTile
                         key={track.id}
                         track={track}
+                        collection={collection}
                         eager={i < EAGER_COVERS}
                         highPriority={i === 0}
                     />
@@ -29,13 +34,14 @@ export function SongGrid({ tracks }: ViewProps) {
     );
 }
 
-export function SongList({ tracks }: ViewProps) {
+export function SongList({ shown, collection }: ViewProps) {
     return (
         <ul className="-mx-2 flex flex-col">
-            {tracks.map((track, i) => (
+            {shown.map((track, i) => (
                 <SongRow
                     key={track.id}
                     track={track}
+                    collection={collection}
                     eager={i < EAGER_COVERS}
                 />
             ))}
@@ -45,6 +51,7 @@ export function SongList({ tracks }: ViewProps) {
 
 type ItemProps = {
     track: Track;
+    collection: Collection;
     eager: boolean;
     highPriority?: boolean;
 };
@@ -57,7 +64,7 @@ function usePlayState(track: Track): PlayState {
     return player.playing ? "playing" : "paused";
 }
 
-function SongTile({ track, eager, highPriority }: ItemProps) {
+function SongTile({ track, collection, eager, highPriority }: ItemProps) {
     const { play } = usePlayer();
     const state = usePlayState(track);
 
@@ -65,7 +72,7 @@ function SongTile({ track, eager, highPriority }: ItemProps) {
         <li className="group/track min-w-0">
             <button
                 type="button"
-                onClick={() => play(track)}
+                onClick={() => play(track, collection)}
                 aria-label={`${state === "playing" ? "Pause" : "Play"} ${track.title}`}
                 className="group/play block w-full rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
@@ -87,7 +94,7 @@ function SongTile({ track, eager, highPriority }: ItemProps) {
     );
 }
 
-function SongRow({ track, eager }: ItemProps) {
+function SongRow({ track, collection, eager }: ItemProps) {
     const { play } = usePlayer();
     const state = usePlayState(track);
 
@@ -100,7 +107,7 @@ function SongRow({ track, eager }: ItemProps) {
         >
             <button
                 type="button"
-                onClick={() => play(track)}
+                onClick={() => play(track, collection)}
                 aria-label={`${state === "playing" ? "Pause" : "Play"} ${track.title}`}
                 className="group/play flex min-w-0 flex-1 items-center gap-3 rounded-sm text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
@@ -191,18 +198,26 @@ function PlayOverlay({
     );
 }
 
+export function SongName({ track }: { track: Track }) {
+    return (
+        <>
+            {track.name}
+            {track.version && (
+                <span className="text-muted-foreground">
+                    {" "}
+                    [{track.version}]
+                </span>
+            )}
+        </>
+    );
+}
+
 function SongText({ track, current }: { track: Track; current: boolean }) {
     return (
         <div className="min-w-0 flex-1">
             <p className="text-sm">
                 <Marquee always={current}>
-                    {track.name}
-                    {track.version && (
-                        <span className="text-muted-foreground">
-                            {" "}
-                            [{track.version}]
-                        </span>
-                    )}
+                    <SongName track={track} />
                 </Marquee>
             </p>
             <p className="text-xs text-muted-foreground">

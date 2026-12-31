@@ -2,22 +2,22 @@
 
 import { useState } from "react";
 import { SearchField } from "@/components/search-field";
-import { useSearchResults } from "@/components/use-search-results";
+import { useSearchResults } from "@/hooks/use-search-results";
 import { SongGrid, SongList } from "@/components/song-list";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useView } from "@/components/view-provider";
 import { ViewToggle } from "@/components/view-toggle";
-import type { Track } from "@/models/track";
+import type { Collection } from "@/models/collection";
 
 export function SearchableSongList({
-    tracks,
+    collection,
     header,
 }: {
-    tracks: Track[];
+    collection: Collection;
     header?: React.ReactNode;
 }) {
     const [query, setQuery] = useState("");
-    const shown = useSearchResults(tracks, query);
+    const shown = useSearchResults(collection.tracks, query);
     const { view } = useView();
 
     const Songs = view === "grid" ? SongGrid : SongList;
@@ -31,7 +31,7 @@ export function SearchableSongList({
             </div>
             {header}
             {shown.length > 0 ? (
-                <Songs tracks={shown} />
+                <Songs shown={shown} collection={collection} />
             ) : (
                 <p className="py-24 text-center text-sm text-muted-foreground">
                     No songs

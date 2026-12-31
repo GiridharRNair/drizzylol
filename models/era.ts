@@ -1,14 +1,8 @@
-import type { Track } from "./track";
+import type { Collection } from "./collection";
 
 export type EraRef = {
     name: string;
     slug: string;
 };
 
-export type EraSummary = EraRef & {
-    trackCount: number;
-};
-
-export type Era = EraSummary & {
-    tracks: Track[];
-};
+export type Era = EraRef & Collection;

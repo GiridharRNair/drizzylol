@@ -10,18 +10,55 @@ import {
     type RefObject,
 } from "react";
 import { IMAGE_SIZES, sized } from "@/lib/image";
+import { shuffle } from "@/lib/shuffle";
+import type { Collection } from "@/models/collection";
+import type { RepeatMode } from "@/models/repeat-mode";
 import type { Track } from "@/models/track";
 
 const SEEK_STEP_SECONDS = 5;
+const RESTART_AFTER_SECONDS = 3;
+// Base UI's sliders focus a hidden range input, which isn't something you type in.
+const SLIDER = 'input[type="range"]';
+const NEXT_REPEAT_MODE: Record<RepeatMode, RepeatMode> = {
+    off: "all",
+    all: "one",
+    one: "off",
+};
+
+type CollectionQueue = {
+    collection: Collection;
+    order: Track[];
+    index: number;
+};
+
+function queueFrom(
+    collection: Collection,
+    song: Track,
+    shuffled: boolean,
+): CollectionQueue {
+    const { tracks } = collection;
+    if (!shuffled)
+        return { collection, order: tracks, index: tracks.indexOf(song) };
+    const rest = tracks.filter((other) => other !== song);
+    return { collection, order: [song, ...shuffle(rest)], index: 0 };
+}
 
 type Player = {
     track: Track | null;
+    collectionId: string | null;
     playing: boolean;
     audioRef: RefObject<HTMLAudioElement | null>;
-    // One song at a time, no queue: playing another song replaces this one, and the
-    // player stops when a song ends. Playing the current song again toggles it.
-    play: (track: Track) => void;
+    play: (track: Track, collection: Collection) => void;
+    playAll: (collection: Collection) => void;
     toggle: () => void;
+    shuffled: boolean;
+    toggleShuffle: () => void;
+    repeat: RepeatMode;
+    cycleRepeat: () => void;
+    isLast: boolean;
+    hasNext: boolean;
+    next: () => void;
+    previous: () => void;
     seekBy: (seconds: number) => void;
 };
 
@@ -38,22 +75,32 @@ function isTyping(target: EventTarget | null): boolean {
     return (
         target instanceof HTMLElement &&
         (target.isContentEditable ||
-            target.closest("input, textarea, select") !== null)
+            target.closest(`input:not(${SLIDER}), textarea, select`) !== null)
     );
 }
 
 // Arrow keys still move a focused slider (seek or volume) instead of seeking twice.
 function ownsArrowKeys(target: EventTarget | null): boolean {
-    return (
-        target instanceof HTMLElement &&
-        target.closest('[role="slider"]') !== null
-    );
+    return target instanceof HTMLElement && target.closest(SLIDER) !== null;
 }
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audioRef = useRef<HTMLAudioElement>(null);
-    const [track, setTrack] = useState<Track | null>(null);
+    const [collectionQueue, setCollectionQueue] =
+        useState<CollectionQueue | null>(null);
+    const [shuffled, setShuffled] = useState(false);
+    const [repeat, setRepeat] = useState<RepeatMode>("off");
     const [playing, setPlaying] = useState(false);
+
+    const track =
+        collectionQueue && collectionQueue.order[collectionQueue.index];
+    const collectionId = collectionQueue && collectionQueue.collection.id;
+    const isLast =
+        collectionQueue !== null &&
+        collectionQueue.index === collectionQueue.order.length - 1;
+    // Repeat one wraps around too, so skipping always leads to another song.
+    const wraps = repeat !== "off";
+    const hasNext = collectionQueue !== null && (!isLast || wraps);
 
     const toggle = useCallback(() => {
         const audio = audioRef.current;
@@ -74,18 +121,63 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         );
     }, []);
 
+    const start = useCallback((queue: CollectionQueue) => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        // Started inside the click handler so mobile browsers count it as user-initiated.
+        audio.src = queue.order[queue.index].stream;
+        audio.play().catch(() => {});
+        setCollectionQueue(queue);
+    }, []);
+
     const play = useCallback(
-        (song: Track) => {
-            const audio = audioRef.current;
-            if (!audio) return;
-            if (track?.id === song.id) return toggle();
-            // Started inside the click handler so mobile browsers count it as user-initiated.
-            audio.src = song.stream;
-            audio.play().catch(() => {});
-            setTrack(song);
+        (song: Track, collection: Collection) => {
+            if (track?.id === song.id) toggle();
+            else start(queueFrom(collection, song, shuffled));
         },
-        [track, toggle],
+        [track, shuffled, toggle, start],
     );
+
+    const playAll = useCallback(
+        (collection: Collection) => {
+            const { tracks } = collection;
+            const order = shuffled ? shuffle(tracks) : tracks;
+            start({ collection, order, index: 0 });
+        },
+        [shuffled, start],
+    );
+
+    const toggleShuffle = useCallback(() => {
+        setShuffled(!shuffled);
+        if (collectionQueue && track)
+            setCollectionQueue(
+                queueFrom(collectionQueue.collection, track, !shuffled),
+            );
+    }, [shuffled, collectionQueue, track]);
+
+    const cycleRepeat = useCallback(
+        () => setRepeat((mode) => NEXT_REPEAT_MODE[mode]),
+        [],
+    );
+
+    const next = useCallback(() => {
+        if (!collectionQueue || !hasNext) return;
+        const { order, index } = collectionQueue;
+        start({ ...collectionQueue, index: (index + 1) % order.length });
+    }, [collectionQueue, hasNext, start]);
+
+    const previous = useCallback(() => {
+        const audio = audioRef.current;
+        if (!audio || !collectionQueue) return;
+        const { order, index } = collectionQueue;
+        if ((index > 0 || wraps) && audio.currentTime <= RESTART_AFTER_SECONDS)
+            return start({
+                ...collectionQueue,
+                index: (index - 1 + order.length) % order.length,
+            });
+        audio.currentTime = 0;
+        if (audio.paused) toggle();
+    }, [collectionQueue, wraps, start, toggle]);
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
@@ -121,7 +213,6 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             title: track.title,
             artist: track.artistLine,
             album: track.era.name,
-            // Every size, so the system picks what fits its lock screen or notification.
             artwork: IMAGE_SIZES.map((size) => ({
                 src: sized(track.cover, size),
                 sizes: `${size}x${size}`,
@@ -136,20 +227,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             ["play", () => audio?.play().catch(() => {})],
             ["pause", () => audio?.pause()],
             [
-                "seekbackward",
-                (d) => seekBy(-(d.seekOffset ?? SEEK_STEP_SECONDS)),
-            ],
-            ["seekforward", (d) => seekBy(d.seekOffset ?? SEEK_STEP_SECONDS)],
-            [
                 "seekto",
                 (d) => {
                     if (audio && d.seekTime != null)
                         audio.currentTime = d.seekTime;
                 },
             ],
-            // No queue, so there's nothing to skip to.
-            ["previoustrack", null],
-            ["nexttrack", null],
+            ["previoustrack", previous],
+            ["nexttrack", hasNext ? next : null],
         ];
         for (const [action, handler] of handlers) {
             try {
@@ -158,18 +243,42 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
                 // Browsers throw for actions they don't support.
             }
         }
-    }, [track, seekBy]);
+    }, [track, hasNext, next, previous]);
 
     return (
         <PlayerContext
-            value={{ track, playing, audioRef, play, toggle, seekBy }}
+            value={{
+                track,
+                collectionId,
+                playing,
+                audioRef,
+                play,
+                playAll,
+                toggle,
+                shuffled,
+                toggleShuffle,
+                repeat,
+                cycleRepeat,
+                isLast,
+                hasNext,
+                next,
+                previous,
+                seekBy,
+            }}
         >
             {children}
             <audio
                 ref={audioRef}
                 preload="auto"
+                loop={repeat === "one"}
                 onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
+                onPause={(event) => {
+                    setPlaying(false);
+                    // A song that plays to its end pauses just before "ended" fires. By the
+                    // spec, "ended" also fires when a paused song is dragged to its end,
+                    // which shouldn't start the next one.
+                    if (event.currentTarget.ended) next();
+                }}
                 onEnded={() => setPlaying(false)}
             />
         </PlayerContext>

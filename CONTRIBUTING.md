@@ -16,7 +16,7 @@ Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT
 
 **Not handled here:**
 
-- **Song requests, new songs, or corrections to track details** (titles, dates, artists, versions). The track list is not stored in this repository. Send these through the [feedback form](https://forms.gle/TqaczRTp5HZaLjYE8).
+- **Song requests, new songs, or corrections to track details** (titles, dates, artists, versions). The track list is not stored in this repository. Send these through the [feedback form](https://forms.gle/TqaczRTp5HZaLjYE8) or the [Discord server](https://discord.gg/vQDEu3XY4a).
 - **Takedown requests.** Email [hello@drizzy.lol](mailto:hello@drizzy.lol). See the [Takedown Policy](https://drizzy.lol/takedown).
 - **Security issues.** Report them privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 - **Links to or uploads of audio files.** Pull requests or issues that include them will be closed.
