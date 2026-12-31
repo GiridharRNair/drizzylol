@@ -14,9 +14,10 @@ import {
     ShuffleButton,
 } from "@/components/player-controls";
 import { usePlayer } from "@/components/player-provider";
-import { Cover, SongName } from "@/components/song-list";
+import { Cover, SongName } from "@/components/song-details";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { QueueButton } from "@/components/up-next";
 import { usePlayback } from "@/hooks/use-playback";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatTime } from "@/lib/time";
@@ -26,10 +27,11 @@ export function PlayerDock() {
     const { track } = usePlayer();
     const isMobile = useIsMobile();
     if (!track) return null;
+
     return isMobile ? (
         <MobilePlayer track={track} />
     ) : (
-        <footer className="sticky bottom-0 z-20 border-t bg-background/90 backdrop-blur-md">
+        <footer className="pointer-events-auto border-t bg-background/90 backdrop-blur-md">
             <PlayerBar track={track} />
         </footer>
     );
@@ -80,38 +82,45 @@ function PlayerBar({ track }: { track: Track }) {
                     </span>
                 </div>
             </div>
-            <div className="hidden w-36 items-center gap-2 justify-self-end pointer-fine:flex">
-                <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-muted-foreground"
-                    onClick={() => {
-                        const audio = audioRef.current;
-                        if (!audio) return;
-                        audio.muted = !audio.muted;
-                        if (!audio.muted && audio.volume === 0)
-                            audio.volume = 1;
-                    }}
-                    aria-label={muted ? "Unmute" : "Mute"}
-                >
-                    {muted || volume === 0 ? <VolumeXIcon /> : <Volume2Icon />}
-                </Button>
-                <Slider
-                    aria-label="Volume"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={[muted ? 0 : volume]}
-                    getAriaValueText={(_, value) =>
-                        `${Math.round(value * 100)}%`
-                    }
-                    onValueChange={(value) => {
-                        const audio = audioRef.current;
-                        if (!audio) return;
-                        audio.volume = first(value);
-                        audio.muted = first(value) === 0;
-                    }}
-                />
+            <div className="-ml-6 flex min-w-0 items-center justify-end gap-1">
+                <QueueButton className="size-7 text-muted-foreground" />
+                <div className="hidden w-36 min-w-0 items-center gap-2 pointer-fine:flex">
+                    <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        className="text-muted-foreground"
+                        onClick={() => {
+                            const audio = audioRef.current;
+                            if (!audio) return;
+                            audio.muted = !audio.muted;
+                            if (!audio.muted && audio.volume === 0)
+                                audio.volume = 1;
+                        }}
+                        aria-label={muted ? "Unmute" : "Mute"}
+                    >
+                        {muted || volume === 0 ? (
+                            <VolumeXIcon />
+                        ) : (
+                            <Volume2Icon />
+                        )}
+                    </Button>
+                    <Slider
+                        aria-label="Volume"
+                        min={0}
+                        max={1}
+                        step={0.01}
+                        value={[muted ? 0 : volume]}
+                        getAriaValueText={(_, value) =>
+                            `${Math.round(value * 100)}%`
+                        }
+                        onValueChange={(value) => {
+                            const audio = audioRef.current;
+                            if (!audio) return;
+                            audio.volume = first(value);
+                            audio.muted = first(value) === 0;
+                        }}
+                    />
+                </div>
             </div>
         </div>
     );
