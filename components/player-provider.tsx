@@ -43,13 +43,26 @@ function queueFrom(
     return { collection, order: [song, ...shuffle(rest)], index: 0 };
 }
 
+// What is left of the collection, going around once more if it repeats.
+function songsAfter(
+    { order, index }: CollectionQueue,
+    wraps: boolean,
+): Track[] {
+    const rest = order.slice(index + 1);
+    return wraps ? [...rest, ...order.slice(0, index + 1)] : rest;
+}
+
 type Player = {
     track: Track | null;
-    collectionId: string | null;
+    collection: Collection | null;
+    // Songs added with "Add to queue", which play before the remaining ones.
+    queued: Track[];
+    remaining: Track[];
     playing: boolean;
     audioRef: RefObject<HTMLAudioElement | null>;
     play: (track: Track, collection: Collection) => void;
     playAll: (collection: Collection) => void;
+    addToQueue: (track: Track, collection: Collection) => void;
     toggle: () => void;
     shuffled: boolean;
     toggleShuffle: () => void;
@@ -79,6 +92,14 @@ function isTyping(target: EventTarget | null): boolean {
     );
 }
 
+// An open menu uses Space and the arrow keys itself.
+function inMenu(target: EventTarget | null): boolean {
+    return (
+        target instanceof HTMLElement &&
+        target.closest('[role="menu"]') !== null
+    );
+}
+
 // Arrow keys still move a focused slider (seek or volume) instead of seeking twice.
 function ownsArrowKeys(target: EventTarget | null): boolean {
     return target instanceof HTMLElement && target.closest(SLIDER) !== null;
@@ -88,19 +109,24 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audioRef = useRef<HTMLAudioElement>(null);
     const [collectionQueue, setCollectionQueue] =
         useState<CollectionQueue | null>(null);
+    const [queued, setQueued] = useState<Track[]>([]);
+    // The queued song that is playing. The collection keeps its place meanwhile.
+    const [queuedTrack, setQueuedTrack] = useState<Track | null>(null);
     const [shuffled, setShuffled] = useState(false);
     const [repeat, setRepeat] = useState<RepeatMode>("off");
     const [playing, setPlaying] = useState(false);
 
     const track =
-        collectionQueue && collectionQueue.order[collectionQueue.index];
-    const collectionId = collectionQueue && collectionQueue.collection.id;
+        queuedTrack ??
+        (collectionQueue && collectionQueue.order[collectionQueue.index]);
+    const collection = collectionQueue && collectionQueue.collection;
     const isLast =
         collectionQueue !== null &&
         collectionQueue.index === collectionQueue.order.length - 1;
     // Repeat one wraps around too, so skipping always leads to another song.
     const wraps = repeat !== "off";
-    const hasNext = collectionQueue !== null && (!isLast || wraps);
+    const remaining = collectionQueue ? songsAfter(collectionQueue, wraps) : [];
+    const hasNext = queued.length > 0 || remaining.length > 0;
 
     const toggle = useCallback(() => {
         const audio = audioRef.current;
@@ -121,14 +147,31 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         );
     }, []);
 
-    const start = useCallback((queue: CollectionQueue) => {
+    const load = useCallback((song: Track) => {
         const audio = audioRef.current;
         if (!audio) return;
         // Started inside the click handler so mobile browsers count it as user-initiated.
-        audio.src = queue.order[queue.index].stream;
+        audio.src = song.stream;
         audio.play().catch(() => {});
-        setCollectionQueue(queue);
     }, []);
+
+    const start = useCallback(
+        (queue: CollectionQueue) => {
+            load(queue.order[queue.index]);
+            setCollectionQueue(queue);
+            setQueuedTrack(null);
+        },
+        [load],
+    );
+
+    const startQueued = useCallback(
+        ([song, ...rest]: Track[]) => {
+            load(song);
+            setQueuedTrack(song);
+            setQueued(rest);
+        },
+        [load],
+    );
 
     const play = useCallback(
         (song: Track, collection: Collection) => {
@@ -147,13 +190,23 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         [shuffled, start],
     );
 
+    const addToQueue = useCallback(
+        (song: Track, collection: Collection) => {
+            if (!track) return play(song, collection);
+            const songs = [...queued, song];
+            // Playback has run out, so there is no current song to wait for.
+            if (audioRef.current?.ended) startQueued(songs);
+            else setQueued(songs);
+        },
+        [track, queued, play, startQueued],
+    );
+
     const toggleShuffle = useCallback(() => {
         setShuffled(!shuffled);
-        if (collectionQueue && track)
-            setCollectionQueue(
-                queueFrom(collectionQueue.collection, track, !shuffled),
-            );
-    }, [shuffled, collectionQueue, track]);
+        if (!collectionQueue) return;
+        const { collection, order, index } = collectionQueue;
+        setCollectionQueue(queueFrom(collection, order[index], !shuffled));
+    }, [shuffled, collectionQueue]);
 
     const cycleRepeat = useCallback(
         () => setRepeat((mode) => NEXT_REPEAT_MODE[mode]),
@@ -161,28 +214,34 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     );
 
     const next = useCallback(() => {
+        if (queued.length > 0) return startQueued(queued);
         if (!collectionQueue || !hasNext) return;
         const { order, index } = collectionQueue;
         start({ ...collectionQueue, index: (index + 1) % order.length });
-    }, [collectionQueue, hasNext, start]);
+    }, [queued, collectionQueue, hasNext, start, startQueued]);
 
     const previous = useCallback(() => {
         const audio = audioRef.current;
         if (!audio || !collectionQueue) return;
         const { order, index } = collectionQueue;
-        if ((index > 0 || wraps) && audio.currentTime <= RESTART_AFTER_SECONDS)
-            return start({
-                ...collectionQueue,
-                index: (index - 1 + order.length) % order.length,
-            });
+        if (audio.currentTime <= RESTART_AFTER_SECONDS) {
+            // The song before a queued one is where the collection left off.
+            if (queuedTrack) return start(collectionQueue);
+            if (index > 0 || wraps)
+                return start({
+                    ...collectionQueue,
+                    index: (index - 1 + order.length) % order.length,
+                });
+        }
         audio.currentTime = 0;
         if (audio.paused) toggle();
-    }, [collectionQueue, wraps, start, toggle]);
+    }, [collectionQueue, queuedTrack, wraps, start, toggle]);
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
             if (event.metaKey || event.ctrlKey || event.altKey) return;
             if (!audioRef.current?.src || isTyping(event.target)) return;
+            if (inMenu(event.target)) return;
             if (event.key === " ") toggle();
             else if (ownsArrowKeys(event.target)) return;
             else if (event.key === "ArrowLeft") seekBy(-SEEK_STEP_SECONDS);
@@ -194,7 +253,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         // toggling twice (or starting whichever song's button has focus).
         function onKeyUp(event: KeyboardEvent) {
             if (event.key !== " " || !audioRef.current?.src) return;
-            if (isTyping(event.target)) return;
+            if (isTyping(event.target) || inMenu(event.target)) return;
             event.preventDefault();
         }
         window.addEventListener("keydown", onKeyDown);
@@ -249,11 +308,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         <PlayerContext
             value={{
                 track,
-                collectionId,
+                collection,
+                queued,
+                remaining,
                 playing,
                 audioRef,
                 play,
                 playAll,
+                addToQueue,
                 toggle,
                 shuffled,
                 toggleShuffle,

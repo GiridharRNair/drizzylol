@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import { DownloadIcon, MusicIcon, PauseIcon, PlayIcon } from "lucide-react";
-import { Marquee } from "@/components/marquee";
+import { PauseIcon, PlayIcon } from "lucide-react";
 import { usePlayer } from "@/components/player-provider";
-import { buttonVariants } from "@/components/ui/button";
+import { Cover, SongText } from "@/components/song-details";
+import { SongMenu } from "@/components/song-menu";
 import { cn } from "@/lib/utils";
 import type { Collection } from "@/models/collection";
 import type { Track } from "@/models/track";
@@ -88,7 +87,7 @@ function SongTile({ track, collection, eager, highPriority }: ItemProps) {
             </button>
             <div className="mt-2 flex items-start gap-1">
                 <SongText track={track} current={state !== null} />
-                <DownloadLink track={track} />
+                <SongMenu track={track} collection={collection} vertical />
             </div>
         </li>
     );
@@ -127,48 +126,8 @@ function SongRow({ track, collection, eager }: ItemProps) {
                     {track.duration}
                 </span>
             </button>
-            <DownloadLink track={track} />
+            <SongMenu track={track} collection={collection} />
         </li>
-    );
-}
-
-export function Cover({
-    src,
-    sizes,
-    eager,
-    highPriority,
-    className,
-    children,
-}: {
-    src: string | null;
-    sizes: string;
-    eager: boolean;
-    highPriority?: boolean;
-    className?: string;
-    children?: React.ReactNode;
-}) {
-    return (
-        <div className={cn("relative overflow-hidden bg-muted", className)}>
-            {src ? (
-                <Image
-                    src={src}
-                    alt=""
-                    fill
-                    sizes={sizes}
-                    loading={eager ? "eager" : "lazy"}
-                    fetchPriority={highPriority ? "high" : undefined}
-                    // Async decoding can paint a cover late, flashing grey while scrolling on iOS.
-                    decoding="sync"
-                    className="object-cover"
-                />
-            ) : (
-                <MusicIcon
-                    className="absolute inset-0 m-auto size-1/3 max-h-10 max-w-10 text-muted-foreground/50"
-                    strokeWidth={1}
-                />
-            )}
-            {children}
-        </div>
     );
 }
 
@@ -195,51 +154,5 @@ function PlayOverlay({
                 strokeWidth={0}
             />
         </div>
-    );
-}
-
-export function SongName({ track }: { track: Track }) {
-    return (
-        <>
-            {track.name}
-            {track.version && (
-                <span className="text-muted-foreground">
-                    {" "}
-                    [{track.version}]
-                </span>
-            )}
-        </>
-    );
-}
-
-function SongText({ track, current }: { track: Track; current: boolean }) {
-    return (
-        <div className="min-w-0 flex-1">
-            <p className="text-sm">
-                <Marquee always={current}>
-                    <SongName track={track} />
-                </Marquee>
-            </p>
-            <p className="text-xs text-muted-foreground">
-                <Marquee always={current}>{track.subtitle}</Marquee>
-            </p>
-        </div>
-    );
-}
-
-function DownloadLink({ track }: { track: Track }) {
-    return (
-        <a
-            href={track.download}
-            download
-            aria-label={`Download ${track.title}`}
-            className={buttonVariants({
-                variant: "ghost",
-                size: "icon-sm",
-                className: "text-muted-foreground",
-            })}
-        >
-            <DownloadIcon />
-        </a>
     );
 }

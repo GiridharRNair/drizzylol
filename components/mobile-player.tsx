@@ -12,7 +12,7 @@ import {
     SeekSlider,
     ShuffleButton,
 } from "@/components/player-controls";
-import { Cover, SongName } from "@/components/song-list";
+import { Cover, SongName } from "@/components/song-details";
 import { Button } from "@/components/ui/button";
 import {
     Drawer,
@@ -22,6 +22,7 @@ import {
     DrawerTitle,
     DrawerTrigger,
 } from "@/components/ui/drawer";
+import { QueueButton } from "@/components/up-next";
 import { usePlayback, type Playback } from "@/hooks/use-playback";
 import { formatTime } from "@/lib/time";
 import type { Track } from "@/models/track";
@@ -33,7 +34,7 @@ export function MobilePlayer({ track }: { track: Track }) {
 
     return (
         <Drawer>
-            <footer className="pointer-events-none sticky bottom-0 z-20 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <footer className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <div className="pointer-events-auto relative flex items-center gap-2 rounded-2xl border bg-background/90 p-2 shadow-lg backdrop-blur-md">
                     <DrawerTrigger className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
                         <Cover
@@ -89,17 +90,20 @@ function FullScreenPlayer({
 
     return (
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <DrawerClose
-                render={
-                    <Button
-                        variant="ghost"
-                        className="-ml-2.5 size-11 rounded-full"
-                    />
-                }
-                aria-label="Close player"
-            >
-                <ChevronDownIcon className="size-6" />
-            </DrawerClose>
+            <div className="-mx-2.5 flex justify-between">
+                <DrawerClose
+                    render={
+                        <Button
+                            variant="ghost"
+                            className="size-11 rounded-full"
+                        />
+                    }
+                    aria-label="Close player"
+                >
+                    <ChevronDownIcon className="size-6" />
+                </DrawerClose>
+                <QueueButton className="size-11" iconClassName="size-5" />
+            </div>
 
             <div className="flex flex-1 flex-col gap-6 landscape:flex-row landscape:items-center">
                 <div className="flex min-h-40 flex-1 items-center justify-center self-stretch @container-size">

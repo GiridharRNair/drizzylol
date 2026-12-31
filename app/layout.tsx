@@ -7,6 +7,7 @@ import { PlayerDock } from "@/components/player-bar";
 import { PlayerProvider } from "@/components/player-provider";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { SiteFooter } from "@/components/site-footer";
+import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ViewProvider } from "@/components/view-provider";
 import { getEraCounts, MEDIA_URL } from "@/lib/catalog";
@@ -43,10 +44,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                                 }
                             >
                                 <AppSidebar counts={counts} />
-                                <SidebarInset className="@container">
+                                {/* Clipped so a toast sliding in doesn't make the page longer. */}
+                                <SidebarInset className="@container overflow-y-clip">
                                     {children}
                                     <SiteFooter />
-                                    <PlayerDock />
+                                    <div className="pointer-events-none sticky bottom-0 z-20">
+                                        <Toaster />
+                                        <PlayerDock />
+                                    </div>
                                 </SidebarInset>
                             </SidebarProvider>
                         </ViewProvider>
