@@ -15,10 +15,8 @@ Join the [Discord server](https://discord.gg/vQDEu3XY4a) to discuss the catalog,
 ## Features
 
 - Browse songs by era, from _Room for Improvement_ to _Iceman_
-- Search by title, artist, version, or era, with room for small typos
-- Switch between grid and list views
-- Stream songs in the browser or download them
-- No accounts, sign-ups, or tracking cookies
+- Stream songs in the browser without an account, sign-ups, or tracking cookies
+- Create custom playlists (coming soon)
 
 ## Takedown requests
 
