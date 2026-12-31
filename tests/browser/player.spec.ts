@@ -4,6 +4,7 @@ import {
     currentTime,
     expectPlaying,
     isPaused,
+    playingIndex,
     seekTo,
     songButton,
     startSong,
@@ -17,6 +18,7 @@ function playerBar(page: Page) {
         bar,
         play: bar.getByRole("button", { name: "Play", exact: true }),
         pause: bar.getByRole("button", { name: "Pause", exact: true }),
+        shuffle: bar.getByRole("button", { name: "Shuffle" }),
         previous: bar.getByRole("button", { name: "Previous" }),
         next: bar.getByRole("button", { name: "Next" }),
         seek: bar.getByRole("group", { name: "Seek" }).getByRole("slider"),
@@ -166,6 +168,55 @@ test.describe("with working audio", () => {
         });
     }
 
+    test("shuffle in the player bar shuffles all songs and can be turned off", async ({
+        page,
+    }) => {
+        const { next, shuffle } = playerBar(page);
+        await startSong(page, 0);
+        await shuffle.click();
+        await expect(shuffle).toHaveAttribute("aria-pressed", "true");
+        await expectPlaying(page, 0);
+
+        // With this many songs, three in page order can't be put down to chance.
+        const order = [0];
+        for (let skips = 0; skips < 3; skips++) {
+            await next.click();
+            await expect.poll(() => playingIndex(page)).not.toBe(order.at(-1));
+            order.push(await playingIndex(page));
+        }
+        expect(order).not.toEqual([0, 1, 2, 3]);
+
+        await startSong(page, 5);
+        await shuffle.click();
+        await expect(shuffle).toHaveAttribute("aria-pressed", "false");
+        await expectPlaying(page, 5);
+        await next.click();
+        await expectPlaying(page, 6);
+    });
+
+    test("shuffle is left of previous, with play centered over the seek bar", async ({
+        page,
+    }) => {
+        const { bar, pause, previous, shuffle } = playerBar(page);
+        await startSong(page, 0);
+        const seek = bar.getByRole("group", { name: "Seek" });
+        const [shuffleBox, previousBox, pauseBox, seekBox] = await Promise.all(
+            [shuffle, previous, pause, seek].map(async (locator) => {
+                const box = await locator.boundingBox();
+                if (!box) throw new Error("Not on screen");
+                return box;
+            }),
+        );
+
+        expect(shuffleBox.x + shuffleBox.width).toBeLessThanOrEqual(
+            previousBox.x,
+        );
+        expect(pauseBox.x + pauseBox.width / 2).toBeCloseTo(
+            seekBox.x + seekBox.width / 2,
+            0,
+        );
+    });
+
     test("previous restarts a song that is more than 3 seconds in", async ({
         page,
     }) => {
@@ -254,11 +305,7 @@ test.describe("with working audio", () => {
         await search.fill("");
         await expect(songs).toHaveCount(total);
 
-        const index = await songs.evaluateAll((items) =>
-            items.findIndex((item) =>
-                item.querySelector('button[aria-label^="Pause "]'),
-            ),
-        );
+        const index = await playingIndex(page);
         await playerBar(page).next.click();
         await expectPlaying(page, index + 1);
     });

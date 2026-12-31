@@ -22,6 +22,7 @@ function mobilePlayer(page: Page) {
         full,
         fullPlay: full.getByRole("button", { name: "Play", exact: true }),
         fullPause: full.getByRole("button", { name: "Pause", exact: true }),
+        fullShuffle: full.getByRole("button", { name: "Shuffle" }),
         fullPrevious: full.getByRole("button", { name: "Previous" }),
         fullNext: full.getByRole("button", { name: "Next" }),
         close: full.getByRole("button", { name: "Close player" }),
@@ -90,7 +91,7 @@ test.describe("with working audio", () => {
         await expect(full).toHaveCount(0);
     });
 
-    test("only the full-screen player has next and previous, and they change the song it shows", async ({
+    test("only the full-screen player has shuffle, next and previous, and skipping changes the song it shows", async ({
         page,
     }) => {
         const { bar, full, fullNext, fullPrevious } = mobilePlayer(page);
@@ -102,7 +103,7 @@ test.describe("with working audio", () => {
 
         // Like Spotify's, the bar has only play/pause until it is opened.
         await expect(
-            bar.getByRole("button", { name: /^(Next|Previous)$/ }),
+            bar.getByRole("button", { name: /^(Shuffle|Next|Previous)$/ }),
         ).toHaveCount(0);
         await openPlayer(page);
         await expect(full).toHaveAccessibleName(first);
@@ -111,6 +112,31 @@ test.describe("with working audio", () => {
         await fullPrevious.tap();
         await expect(full).toHaveAccessibleName(first);
         await expect.poll(() => currentTime(page)).toBeGreaterThan(0);
+    });
+
+    test("shuffle is left of previous and toggles without changing the song", async ({
+        page,
+    }) => {
+        const { full, fullPause, fullPrevious, fullShuffle } =
+            mobilePlayer(page);
+        await openPlayer(page);
+        const title = await full.getByRole("heading").textContent();
+
+        const shuffle = await box(fullShuffle);
+        const previous = await box(fullPrevious);
+        expect(shuffle.x + shuffle.width).toBeLessThanOrEqual(previous.x);
+        const pause = await box(fullPause);
+        expect(pause.x + pause.width / 2).toBeCloseTo(
+            page.viewportSize()!.width / 2,
+            0,
+        );
+
+        for (const pressed of ["true", "false"]) {
+            await fullShuffle.tap();
+            await expect(fullShuffle).toHaveAttribute("aria-pressed", pressed);
+            await expect(full).toHaveAccessibleName(title!);
+            expect(await isPaused(page)).toBe(false);
+        }
     });
 
     test("the bar's bottom border shows how far the song has played", async ({
@@ -215,6 +241,7 @@ test.describe("with working audio", () => {
             fullPause,
             fullPlay,
             fullPrevious,
+            fullShuffle,
             openButton,
             seek,
         } = mobilePlayer(page);
@@ -236,6 +263,8 @@ test.describe("with working audio", () => {
         await page.keyboard.press("ArrowRight");
         await expect.poll(() => currentTime(page)).toBeCloseTo(10.1);
 
+        await page.keyboard.press("Tab");
+        await expect(fullShuffle).toBeFocused();
         await page.keyboard.press("Tab");
         await expect(fullPrevious).toBeFocused();
         await page.keyboard.press("Tab");
