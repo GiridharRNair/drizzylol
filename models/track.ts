@@ -16,5 +16,4 @@ export type Track = {
     // A "{size}" pattern for next/image (lib/image.ts); sized() makes a real URL.
     cover: string;
     stream: string;
-    download: string;
 };

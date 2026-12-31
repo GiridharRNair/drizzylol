@@ -1,5 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import { stubAudio, stubDownloads } from "./fixtures/audio";
+import { expect, test, type Page } from "@playwright/test";
+import { stubAudio } from "./fixtures/audio";
 import {
     currentTime,
     expectPlaying,
@@ -359,27 +359,6 @@ test.describe("on a desktop", () => {
             });
     });
 
-    for (const [how, choose] of [
-        ["a click", (item: Locator) => item.click()],
-        ["Enter", (item: Locator) => item.press("Enter")],
-        ["Space", (item: Locator) => item.press("Space")],
-    ] as const) {
-        test(`${how} on Download in the menu downloads the song`, async ({
-            page,
-        }) => {
-            // Downloading is only in the menu, not next to each song.
-            await expect(page.locator("main a[download]")).toHaveCount(0);
-            await stubDownloads(page);
-            await openMenu(page, 1);
-            const item = page.getByRole("menuitem", { name: "Download" });
-            const href = await item.getAttribute("href");
-            const download = page.waitForEvent("download");
-            await choose(item);
-            expect((await download).url()).toBe(href);
-            await expect(page.getByRole("menu")).toHaveCount(0);
-        });
-    }
-
     // Space and the arrow keys control the player everywhere else.
     test("the menu works with a keyboard without controlling the player", async ({
         page,
@@ -430,9 +409,7 @@ test.describe("on a phone", () => {
                 name: names[2],
                 exact: true,
             });
-            await expect(
-                drawer.getByRole("link", { name: "Download" }),
-            ).toBeVisible();
+            await expect(drawer).toBeVisible();
             await expect(page.getByRole("menu")).toHaveCount(0);
 
             await drawer.getByRole("button", { name: "Add to queue" }).tap();
@@ -443,19 +420,6 @@ test.describe("on a phone", () => {
             await expectPlaying(page, 0);
         });
     }
-
-    test("Download in the drawer downloads the song and closes the drawer", async ({
-        page,
-    }) => {
-        await stubDownloads(page);
-        await openMenu(page, 1);
-        const link = page.getByRole("link", { name: "Download" });
-        const href = await link.getAttribute("href");
-        const download = page.waitForEvent("download");
-        await link.tap();
-        expect((await download).url()).toBe(href);
-        await expect(link).toHaveCount(0);
-    });
 
     test("the full-screen player opens up next, and closing it goes back", async ({
         page,
