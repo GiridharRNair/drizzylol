@@ -3,6 +3,8 @@
 import {
     PauseIcon,
     PlayIcon,
+    Repeat1Icon,
+    RepeatIcon,
     ShuffleIcon,
     SkipBackIcon,
     SkipForwardIcon,
@@ -71,6 +73,37 @@ export function ShuffleButton({
             {...props}
         >
             <ShuffleIcon className={iconClassName} />
+        </Button>
+    );
+}
+
+export function RepeatButton({
+    className,
+    iconClassName = "size-4",
+    ...props
+}: ControlProps) {
+    const { repeat, cycleRepeat } = usePlayer();
+    const Icon = repeat === "one" ? Repeat1Icon : RepeatIcon;
+    return (
+        <Button
+            variant="ghost"
+            size="icon-lg"
+            className={cn(
+                "relative rounded-full hover:bg-transparent",
+                repeat !== "off" && "text-primary hover:text-primary",
+                className,
+            )}
+            onClick={cycleRepeat}
+            aria-label={`Repeat: ${repeat}`}
+            {...props}
+        >
+            <Icon className={iconClassName} />
+            {repeat !== "off" && (
+                <span
+                    data-slot="repeat-dot"
+                    className="absolute bottom-1 size-1 rounded-full bg-current"
+                />
+            )}
         </Button>
     );
 }
