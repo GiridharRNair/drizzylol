@@ -1,16 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import {
-    DownloadIcon,
-    EllipsisIcon,
-    EllipsisVerticalIcon,
-    ListPlusIcon,
-} from "lucide-react";
+import { EllipsisIcon, EllipsisVerticalIcon, ListPlusIcon } from "lucide-react";
 import { Marquee } from "@/components/marquee";
 import { usePlayer } from "@/components/player-provider";
 import { Cover, SongName } from "@/components/song-details";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import {
     Drawer,
     DrawerContent,
@@ -26,7 +21,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
 import type { Collection } from "@/models/collection";
 import type { Track } from "@/models/track";
 
@@ -95,10 +89,6 @@ function SongDropdown({ track, vertical, onAddToQueue }: MenuProps) {
                     <ListPlusIcon />
                     Add to queue
                 </DropdownMenuItem>
-                <DropdownMenuItem render={<a href={track.download} download />}>
-                    <DownloadIcon />
-                    Download
-                </DropdownMenuItem>
             </DropdownMenuContent>
         </DropdownMenu>
     );
@@ -106,7 +96,6 @@ function SongDropdown({ track, vertical, onAddToQueue }: MenuProps) {
 
 function SongDrawer({ track, vertical, onAddToQueue }: MenuProps) {
     const [open, setOpen] = useState(false);
-    const close = () => setOpen(false);
 
     return (
         <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
@@ -144,24 +133,12 @@ function SongDrawer({ track, vertical, onAddToQueue }: MenuProps) {
                         className={DRAWER_ACTION}
                         onClick={() => {
                             onAddToQueue();
-                            close();
+                            setOpen(false);
                         }}
                     >
                         <ListPlusIcon />
                         Add to queue
                     </Button>
-                    <a
-                        href={track.download}
-                        download
-                        className={cn(
-                            buttonVariants({ variant: "ghost" }),
-                            DRAWER_ACTION,
-                        )}
-                        onClick={close}
-                    >
-                        <DownloadIcon />
-                        Download
-                    </a>
                 </div>
             </DrawerContent>
         </Drawer>
