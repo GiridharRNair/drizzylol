@@ -9,6 +9,18 @@ export function songButton(page: Page, index: number) {
         .getByRole("button", { name: /^(Play|Pause) / });
 }
 
+// The position of the song that is playing, or -1 if none is.
+export function playingIndex(page: Page) {
+    return page
+        .getByRole("main")
+        .getByRole("listitem")
+        .evaluateAll((items) =>
+            items.findIndex((item) =>
+                item.querySelector('button[aria-label^="Pause "]'),
+            ),
+        );
+}
+
 export function isPaused(page: Page) {
     return page
         .locator("audio")

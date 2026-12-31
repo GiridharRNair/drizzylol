@@ -10,18 +10,43 @@ import {
     type RefObject,
 } from "react";
 import { IMAGE_SIZES, sized } from "@/lib/image";
+import { shuffle } from "@/lib/shuffle";
+import type { Collection } from "@/models/collection";
 import type { Track } from "@/models/track";
 
 const SEEK_STEP_SECONDS = 5;
 const RESTART_AFTER_SECONDS = 3;
+// Base UI's sliders focus a hidden range input, which isn't something you type in.
+const SLIDER = 'input[type="range"]';
+
+type CollectionQueue = {
+    collection: Collection;
+    order: Track[];
+    index: number;
+};
+
+function queueFrom(
+    collection: Collection,
+    song: Track,
+    shuffled: boolean,
+): CollectionQueue {
+    const { tracks } = collection;
+    if (!shuffled)
+        return { collection, order: tracks, index: tracks.indexOf(song) };
+    const rest = tracks.filter((other) => other !== song);
+    return { collection, order: [song, ...shuffle(rest)], index: 0 };
+}
 
 type Player = {
     track: Track | null;
+    collectionId: string | null;
     playing: boolean;
     audioRef: RefObject<HTMLAudioElement | null>;
-    // The list decides what plays next, and stays the same while browsing other pages.
-    play: (track: Track, list: Track[]) => void;
+    play: (track: Track, collection: Collection) => void;
+    playAll: (collection: Collection) => void;
     toggle: () => void;
+    shuffled: boolean;
+    toggleShuffle: () => void;
     hasNext: boolean;
     next: () => void;
     previous: () => void;
@@ -36,9 +61,6 @@ export function usePlayer(): Player {
         throw new Error("usePlayer must be used inside PlayerProvider");
     return player;
 }
-
-// Base UI's sliders focus a hidden range input, which isn't something you type in.
-const SLIDER = 'input[type="range"]';
 
 function isTyping(target: EventTarget | null): boolean {
     return (
@@ -55,14 +77,17 @@ function ownsArrowKeys(target: EventTarget | null): boolean {
 
 export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audioRef = useRef<HTMLAudioElement>(null);
-    const [current, setCurrent] = useState<{
-        list: Track[];
-        index: number;
-    } | null>(null);
+    const [collectionQueue, setCollectionQueue] =
+        useState<CollectionQueue | null>(null);
+    const [shuffled, setShuffled] = useState(false);
     const [playing, setPlaying] = useState(false);
 
-    const track = current && current.list[current.index];
-    const hasNext = current !== null && current.index < current.list.length - 1;
+    const track =
+        collectionQueue && collectionQueue.order[collectionQueue.index];
+    const collectionId = collectionQueue && collectionQueue.collection.id;
+    const hasNext =
+        collectionQueue !== null &&
+        collectionQueue.index < collectionQueue.order.length - 1;
 
     const toggle = useCallback(() => {
         const audio = audioRef.current;
@@ -83,35 +108,59 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         );
     }, []);
 
-    const start = useCallback((list: Track[], index: number) => {
+    const start = useCallback((queue: CollectionQueue) => {
         const audio = audioRef.current;
         if (!audio) return;
         // Started inside the click handler so mobile browsers count it as user-initiated.
-        audio.src = list[index].stream;
+        audio.src = queue.order[queue.index].stream;
         audio.play().catch(() => {});
-        setCurrent({ list, index });
+        setCollectionQueue(queue);
     }, []);
 
     const play = useCallback(
-        (song: Track, list: Track[]) => {
+        (song: Track, collection: Collection) => {
             if (track?.id === song.id) toggle();
-            else start(list, list.indexOf(song));
+            else start(queueFrom(collection, song, shuffled));
         },
-        [track, toggle, start],
+        [track, shuffled, toggle, start],
     );
 
+    const playAll = useCallback(
+        (collection: Collection) => {
+            const { tracks } = collection;
+            const order = shuffled ? shuffle(tracks) : tracks;
+            start({ collection, order, index: 0 });
+        },
+        [shuffled, start],
+    );
+
+    const toggleShuffle = useCallback(() => {
+        setShuffled(!shuffled);
+        if (collectionQueue && track)
+            setCollectionQueue(
+                queueFrom(collectionQueue.collection, track, !shuffled),
+            );
+    }, [shuffled, collectionQueue, track]);
+
     const next = useCallback(() => {
-        if (current && hasNext) start(current.list, current.index + 1);
-    }, [current, hasNext, start]);
+        if (collectionQueue && hasNext)
+            start({ ...collectionQueue, index: collectionQueue.index + 1 });
+    }, [collectionQueue, hasNext, start]);
 
     const previous = useCallback(() => {
         const audio = audioRef.current;
-        if (!audio || !current) return;
-        if (current.index > 0 && audio.currentTime <= RESTART_AFTER_SECONDS)
-            return start(current.list, current.index - 1);
+        if (!audio || !collectionQueue) return;
+        if (
+            collectionQueue.index > 0 &&
+            audio.currentTime <= RESTART_AFTER_SECONDS
+        )
+            return start({
+                ...collectionQueue,
+                index: collectionQueue.index - 1,
+            });
         audio.currentTime = 0;
         if (audio.paused) toggle();
-    }, [current, start, toggle]);
+    }, [collectionQueue, start, toggle]);
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
@@ -183,10 +232,14 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         <PlayerContext
             value={{
                 track,
+                collectionId,
                 playing,
                 audioRef,
                 play,
+                playAll,
                 toggle,
+                shuffled,
+                toggleShuffle,
                 hasNext,
                 next,
                 previous,
