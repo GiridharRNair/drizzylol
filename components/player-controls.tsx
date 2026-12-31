@@ -3,6 +3,7 @@
 import {
     PauseIcon,
     PlayIcon,
+    ShuffleIcon,
     SkipBackIcon,
     SkipForwardIcon,
     type LucideIcon,
@@ -45,6 +46,31 @@ export function PlayButton({
                 fill="currentColor"
                 strokeWidth={0}
             />
+        </Button>
+    );
+}
+
+export function ShuffleButton({
+    className,
+    iconClassName = "size-4",
+    ...props
+}: ControlProps) {
+    const { shuffled, toggleShuffle } = usePlayer();
+    return (
+        <Button
+            variant="ghost"
+            size="icon-lg"
+            className={cn(
+                "rounded-full hover:bg-transparent",
+                shuffled && "text-primary hover:text-primary",
+                className,
+            )}
+            onClick={toggleShuffle}
+            aria-label="Shuffle"
+            aria-pressed={shuffled}
+            {...props}
+        >
+            <ShuffleIcon className={iconClassName} />
         </Button>
     );
 }
