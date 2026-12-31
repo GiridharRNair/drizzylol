@@ -36,7 +36,7 @@ Examples of what to report: cross-site scripting (XSS), injection through track 
 
 **Out of scope:**
 
-- Bugs in services the site relies on, such as GitHub Pages, Cloudflare, or Google Forms. Report these to the provider.
+- Bugs in services the site relies on, such as GitHub Pages, Cloudflare, Google Forms, or Discord. Report these to the provider.
 - Denial of service, load testing, or high-volume automated requests
 - Social engineering or phishing
 - Missing security headers that GitHub Pages does not allow the site to set
