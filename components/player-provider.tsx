@@ -12,12 +12,18 @@ import {
 import { IMAGE_SIZES, sized } from "@/lib/image";
 import { shuffle } from "@/lib/shuffle";
 import type { Collection } from "@/models/collection";
+import type { RepeatMode } from "@/models/repeat-mode";
 import type { Track } from "@/models/track";
 
 const SEEK_STEP_SECONDS = 5;
 const RESTART_AFTER_SECONDS = 3;
 // Base UI's sliders focus a hidden range input, which isn't something you type in.
 const SLIDER = 'input[type="range"]';
+const NEXT_REPEAT_MODE: Record<RepeatMode, RepeatMode> = {
+    off: "all",
+    all: "one",
+    one: "off",
+};
 
 type CollectionQueue = {
     collection: Collection;
@@ -47,6 +53,9 @@ type Player = {
     toggle: () => void;
     shuffled: boolean;
     toggleShuffle: () => void;
+    repeat: RepeatMode;
+    cycleRepeat: () => void;
+    isLast: boolean;
     hasNext: boolean;
     next: () => void;
     previous: () => void;
@@ -80,14 +89,18 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const [collectionQueue, setCollectionQueue] =
         useState<CollectionQueue | null>(null);
     const [shuffled, setShuffled] = useState(false);
+    const [repeat, setRepeat] = useState<RepeatMode>("off");
     const [playing, setPlaying] = useState(false);
 
     const track =
         collectionQueue && collectionQueue.order[collectionQueue.index];
     const collectionId = collectionQueue && collectionQueue.collection.id;
-    const hasNext =
+    const isLast =
         collectionQueue !== null &&
-        collectionQueue.index < collectionQueue.order.length - 1;
+        collectionQueue.index === collectionQueue.order.length - 1;
+    // Repeat one wraps around too, so skipping always leads to another song.
+    const wraps = repeat !== "off";
+    const hasNext = collectionQueue !== null && (!isLast || wraps);
 
     const toggle = useCallback(() => {
         const audio = audioRef.current;
@@ -142,25 +155,29 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             );
     }, [shuffled, collectionQueue, track]);
 
+    const cycleRepeat = useCallback(
+        () => setRepeat((mode) => NEXT_REPEAT_MODE[mode]),
+        [],
+    );
+
     const next = useCallback(() => {
-        if (collectionQueue && hasNext)
-            start({ ...collectionQueue, index: collectionQueue.index + 1 });
+        if (!collectionQueue || !hasNext) return;
+        const { order, index } = collectionQueue;
+        start({ ...collectionQueue, index: (index + 1) % order.length });
     }, [collectionQueue, hasNext, start]);
 
     const previous = useCallback(() => {
         const audio = audioRef.current;
         if (!audio || !collectionQueue) return;
-        if (
-            collectionQueue.index > 0 &&
-            audio.currentTime <= RESTART_AFTER_SECONDS
-        )
+        const { order, index } = collectionQueue;
+        if ((index > 0 || wraps) && audio.currentTime <= RESTART_AFTER_SECONDS)
             return start({
                 ...collectionQueue,
-                index: collectionQueue.index - 1,
+                index: (index - 1 + order.length) % order.length,
             });
         audio.currentTime = 0;
         if (audio.paused) toggle();
-    }, [collectionQueue, start, toggle]);
+    }, [collectionQueue, wraps, start, toggle]);
 
     useEffect(() => {
         function onKeyDown(event: KeyboardEvent) {
@@ -240,6 +257,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
                 toggle,
                 shuffled,
                 toggleShuffle,
+                repeat,
+                cycleRepeat,
+                isLast,
                 hasNext,
                 next,
                 previous,
@@ -250,6 +270,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             <audio
                 ref={audioRef}
                 preload="auto"
+                loop={repeat === "one"}
                 onPlay={() => setPlaying(true)}
                 onPause={(event) => {
                     setPlaying(false);
