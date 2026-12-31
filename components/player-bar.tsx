@@ -9,6 +9,7 @@ import {
     NextButton,
     PlayButton,
     PreviousButton,
+    RepeatButton,
     SeekSlider,
     ShuffleButton,
 } from "@/components/player-controls";
@@ -67,8 +68,7 @@ function PlayerBar({ track }: { track: Track }) {
                     <PreviousButton />
                     <PlayButton />
                     <NextButton />
-                    {/* This will be replaced with the repeat button */}
-                    <span className="w-9" />
+                    <RepeatButton />
                 </div>
                 <div className="flex w-full items-center gap-3">
                     <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">
