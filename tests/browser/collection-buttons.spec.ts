@@ -228,15 +228,9 @@ test("Play switches to the era when its first song is playing from all songs", a
     page,
 }) => {
     await page.goto("/era/views");
-    const href = await songs(page)
-        .first()
-        .getByRole("link", { name: /^Download / })
-        .getAttribute("href");
+    const name = await songButton(page, 0).getAttribute("aria-label");
     await page.goto("/");
-    await songs(page)
-        .filter({ has: page.locator(`a[href="${href}"]`) })
-        .getByRole("button", { name: /^Play / })
-        .click();
+    await songs(page).getByRole("button", { name: name!, exact: true }).click();
     await expect.poll(() => currentTime(page)).toBeGreaterThan(0);
 
     await openPage(page, /^Views/, "Views");

@@ -8,7 +8,7 @@ import type { Collection } from "@/models/collection";
 
 export function CollectionButtons({ collection }: { collection: Collection }) {
     const player = usePlayer();
-    const current = player.collectionId === collection.id;
+    const current = player.collection?.id === collection.id;
     const playing = current && player.playing;
     const PlayPauseIcon = playing ? PauseIcon : PlayIcon;
 
