@@ -178,8 +178,12 @@ function ToastList() {
     const { toasts } = ToastPrimitive.useToastManager();
 
     return toasts.map((toastItem) => (
-        <Toast key={toastItem.id} toast={toastItem}>
-            <ToastContent>
+        <Toast
+            key={toastItem.id}
+            toast={toastItem}
+            className="left-0 mx-auto w-fit max-w-full sm:mr-0"
+        >
+            <ToastContent className="py-2 pr-2">
                 <ToastIcon type={toastItem.type} />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <ToastTitle />
@@ -192,6 +196,8 @@ function ToastList() {
     ));
 }
 
+// Not in a portal, so toasts sit on top of whatever follows this in the page (the
+// player), whatever its height, and slide out from behind it.
 function Toaster({
     children,
     toastManager = toast,
@@ -200,11 +206,9 @@ function Toaster({
     return (
         <ToastProvider toastManager={toastManager} {...props}>
             {children}
-            <ToastPortal>
-                <ToastViewport>
-                    <ToastList />
-                </ToastViewport>
-            </ToastPortal>
+            <ToastViewport className="absolute bottom-full -z-10 mb-3">
+                <ToastList />
+            </ToastViewport>
         </ToastProvider>
     );
 }
