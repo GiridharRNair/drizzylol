@@ -31,17 +31,6 @@ export async function stubAudio(page: Page) {
     });
 }
 
-// The real files come with this header too, which makes a link to them a download.
-export async function stubDownloads(page: Page) {
-    await page.route(AUDIO_URL, (route) =>
-        route.fulfill({
-            contentType: "audio/wav",
-            headers: { "Content-Disposition": "attachment" },
-            body: CLIP,
-        }),
-    );
-}
-
 export async function breakAudio(page: Page) {
     await page.route(AUDIO_URL, (route) => route.fulfill({ status: 404 }));
 }
