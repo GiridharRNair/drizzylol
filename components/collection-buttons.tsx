@@ -14,7 +14,7 @@ export function CollectionButtons({ collection }: { collection: Collection }) {
 
     function playOrPause() {
         // Resuming after the last song has ended would only repeat that song.
-        const finished = !player.hasNext && player.audioRef.current?.ended;
+        const finished = player.isLast && player.audioRef.current?.ended;
         if (current && !finished) player.toggle();
         else player.playAll(collection);
     }

@@ -21,6 +21,7 @@ function playerBar(page: Page) {
         shuffle: bar.getByRole("button", { name: "Shuffle" }),
         previous: bar.getByRole("button", { name: "Previous" }),
         next: bar.getByRole("button", { name: "Next" }),
+        repeat: bar.getByRole("button", { name: /^Repeat/ }),
         seek: bar.getByRole("group", { name: "Seek" }).getByRole("slider"),
     };
 }
@@ -356,6 +357,12 @@ test("lock screen and headphone buttons skip songs", async ({ page }) => {
     await seekTo(page, 0);
     expect(await press("previoustrack")).toBe(true);
     await expectPlaying(page, -2);
+    // The last song has a next one while repeating.
+    await playerBar(page).repeat.click();
+    expect(await press("nexttrack")).toBe(true);
+    await expectPlaying(page, -1);
+    expect(await press("nexttrack")).toBe(true);
+    await expectPlaying(page, 0);
     // iOS shows these instead of next and previous if they are set.
     expect(await press("seekforward")).toBe(false);
     expect(await press("seekbackward")).toBe(false);

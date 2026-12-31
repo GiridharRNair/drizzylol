@@ -8,6 +8,7 @@ import {
     NextButton,
     PlayButton,
     PreviousButton,
+    RepeatButton,
     SeekSlider,
     ShuffleButton,
 } from "@/components/player-controls";
@@ -149,8 +150,10 @@ function FullScreenPlayer({
                             className="size-14"
                             iconClassName="size-6"
                         />
-                        {/* This space will be replaced with the repeat button */}
-                        <span className="w-12" />
+                        <RepeatButton
+                            className="size-12"
+                            iconClassName="size-6"
+                        />
                     </div>
                 </div>
             </div>

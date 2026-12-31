@@ -25,6 +25,7 @@ function mobilePlayer(page: Page) {
         fullShuffle: full.getByRole("button", { name: "Shuffle" }),
         fullPrevious: full.getByRole("button", { name: "Previous" }),
         fullNext: full.getByRole("button", { name: "Next" }),
+        fullRepeat: full.getByRole("button", { name: /^Repeat/ }),
         close: full.getByRole("button", { name: "Close player" }),
         seek: full.getByRole("group", { name: "Seek" }).getByRole("slider"),
     };
@@ -91,7 +92,7 @@ test.describe("with working audio", () => {
         await expect(full).toHaveCount(0);
     });
 
-    test("only the full-screen player has shuffle, next and previous, and skipping changes the song it shows", async ({
+    test("only the full-screen player has shuffle, next, previous and repeat, and skipping changes the song it shows", async ({
         page,
     }) => {
         const { bar, full, fullNext, fullPrevious } = mobilePlayer(page);
@@ -103,7 +104,9 @@ test.describe("with working audio", () => {
 
         // Like Spotify's, the bar has only play/pause until it is opened.
         await expect(
-            bar.getByRole("button", { name: /^(Shuffle|Next|Previous)$/ }),
+            bar.getByRole("button", {
+                name: /^(Shuffle|Next|Previous|Repeat)/,
+            }),
         ).toHaveCount(0);
         await openPlayer(page);
         await expect(full).toHaveAccessibleName(first);
@@ -134,6 +137,27 @@ test.describe("with working audio", () => {
         for (const pressed of ["true", "false"]) {
             await fullShuffle.tap();
             await expect(fullShuffle).toHaveAttribute("aria-pressed", pressed);
+            await expect(full).toHaveAccessibleName(title!);
+            expect(await isPaused(page)).toBe(false);
+        }
+    });
+
+    test("repeat is right of next and cycles without changing the song", async ({
+        page,
+    }) => {
+        const { full, fullNext, fullRepeat } = mobilePlayer(page);
+        await openPlayer(page);
+        const title = await full.getByRole("heading").textContent();
+
+        await expect(fullRepeat).toBeInViewport({ ratio: 1 });
+        const next = await box(fullNext);
+        const repeat = await box(fullRepeat);
+        expect(next.x + next.width).toBeLessThanOrEqual(repeat.x);
+
+        await expect(fullRepeat).toHaveAccessibleName("Repeat: off");
+        for (const mode of ["all", "one", "off"]) {
+            await fullRepeat.tap();
+            await expect(fullRepeat).toHaveAccessibleName(`Repeat: ${mode}`);
             await expect(full).toHaveAccessibleName(title!);
             expect(await isPaused(page)).toBe(false);
         }
@@ -241,6 +265,7 @@ test.describe("with working audio", () => {
             fullPause,
             fullPlay,
             fullPrevious,
+            fullRepeat,
             fullShuffle,
             openButton,
             seek,
@@ -275,6 +300,8 @@ test.describe("with working audio", () => {
 
         await page.keyboard.press("Tab");
         await expect(fullNext).toBeFocused();
+        await page.keyboard.press("Tab");
+        await expect(fullRepeat).toBeFocused();
 
         // Focus stays inside the player until it closes.
         await page.keyboard.press("Tab");
