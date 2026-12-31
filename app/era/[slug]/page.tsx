@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { EraHeading } from "@/components/era-heading";
+import { CollectionButtons } from "@/components/collection-buttons";
 import { SearchableSongList } from "@/components/searchable-song-list";
 import { getEra } from "@/lib/catalog";
 import { eraImage } from "@/lib/era-image";
@@ -51,7 +51,7 @@ export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
     return (
         <div className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-10 md:px-6">
             <SearchableSongList
-                tracks={era.tracks}
+                collection={era}
                 header={<EraHeader era={era} />}
             />
         </div>
@@ -72,7 +72,12 @@ function EraHeader({ era }: { era: Era }) {
                     className="object-cover"
                 />
             </div>
-            <EraHeading name={era.name} count={era.trackCount} />
+            <div className="min-w-0">
+                <h1 className="text-2xl font-light md:text-4xl">{era.name}</h1>
+                {era.tracks.length > 0 && (
+                    <CollectionButtons collection={era} />
+                )}
+            </div>
         </section>
     );
 }
