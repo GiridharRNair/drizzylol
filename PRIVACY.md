@@ -17,6 +17,7 @@ This is a plain-language summary of what data 6ix leaks collects. The [Privacy P
 | IP address, user agent, requested URL, and time of each request            | GitHub Pages and Cloudflare | Deliver the site and prevent abuse                 |
 | Emails sent to hello@drizzy.lol                                            | Cloudflare Email Routing    | Reply to messages and handle requests              |
 | Answers to the feedback form                                               | Google Forms                | Act on feedback                                    |
+| Messages and username on the drizzylol Discord server                      | Discord                     | Act on feedback                                    |
 
 The site's font is bundled with the site at build time, so loading a page does not contact Google.
 
@@ -33,7 +34,8 @@ You can check these claims in this repository:
 
 - **Analytics and request logs** are kept by Cloudflare and GitHub under their own policies. 6ix leaks cannot delete them.
 - **Emails** are kept as long as needed to handle the request and are deleted on request. Takedown requests are kept as a record.
-- **Feedback** is anonymous, so it can only be deleted if you can point out which response is yours.
+- **Discord messages** stay on the server until they are deleted. You can delete your own at any time.
+- **Feedback form responses** are anonymous, so one can only be deleted if you can point out which response is yours.
 
 To ask for your data to be deleted, email [hello@drizzy.lol](mailto:hello@drizzy.lol).
 

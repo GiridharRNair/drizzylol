@@ -3,6 +3,9 @@ contact_links:
     - name: Song request or track correction
       url: https://forms.gle/TqaczRTp5HZaLjYE8
       about: The track list is not stored in this repository. Request songs or fix titles, dates, artists, and versions through the feedback form.
+    - name: Discord server
+      url: https://discord.gg/vQDEu3XY4a
+      about: You can also request songs, suggest corrections, or give feedback on the Discord server.
     - name: Takedown request
       url: mailto:hello@drizzy.lol
       about: Artists and rights holders can email hello@drizzy.lol to have songs removed. No formal notice is needed.

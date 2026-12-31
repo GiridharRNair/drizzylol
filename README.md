@@ -8,6 +8,8 @@
 
 The source code for [drizzy.lol](https://drizzy.lol), an unofficial, fan-made catalog of unreleased music by Drake.
 
+Join the [Discord server](https://discord.gg/vQDEu3XY4a) to discuss the catalog, request songs, and report errors.
+
 6ix leaks is non-commercial and is not affiliated with, endorsed by, or connected to Drake, OVO Sound, Republic Records, Universal Music Group, or any other artist, label, or company whose music appears on the site. It makes no money: there are no ads, donations, sponsorships, paid features, or affiliate links.
 
 ## Features
@@ -56,7 +58,7 @@ npm start           # serve out/ locally
 
 ## Contributing
 
-Bug fixes and improvements are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Song requests and catalog corrections go through the [feedback form](https://forms.gle/TqaczRTp5HZaLjYE8), not GitHub.
+Bug fixes and improvements are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Song requests and catalog corrections go through the [feedback form](https://forms.gle/TqaczRTp5HZaLjYE8) or the [Discord server](https://discord.gg/vQDEu3XY4a), not GitHub.
 
 To report a security issue, follow [SECURITY.md](SECURITY.md). To learn what data the site collects, see [PRIVACY.md](PRIVACY.md).
 

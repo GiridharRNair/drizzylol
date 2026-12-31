@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LibraryIcon } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import {
     Sidebar,
     SidebarContent,
@@ -16,11 +17,17 @@ import {
 } from "@/components/ui/sidebar";
 import { eraImage } from "@/lib/era-image";
 import { ERAS } from "@/lib/eras";
+import { DISCORD, FEEDBACK_FORM } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 const SQUARE = "size-9 shrink-0 rounded-[6px]";
 
 const BUTTON = "h-12 [&_svg]:size-5";
+
+const FEEDBACK_LINKS = [
+    { href: FEEDBACK_FORM, label: "Feedback Form" },
+    { href: DISCORD, label: "Discord" },
+];
 
 function Count({ children }: { children: number }) {
     return (
@@ -96,6 +103,22 @@ export function AppSidebar({ counts }: { counts: Record<string, number> }) {
                             );
                         })}
                     </SidebarMenu>
+                </SidebarGroup>
+                <SidebarGroup className="items-start">
+                    {FEEDBACK_LINKS.map(({ href, label }) => (
+                        <a
+                            key={href}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={cn(
+                                buttonVariants({ variant: "link" }),
+                                "border-0 px-2 font-light text-muted-foreground hover:text-foreground",
+                            )}
+                        >
+                            {label}
+                        </a>
+                    ))}
                 </SidebarGroup>
             </SidebarContent>
         </Sidebar>

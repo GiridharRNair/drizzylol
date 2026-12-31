@@ -5,7 +5,7 @@ body:
     - type: markdown
       attributes:
           value: |
-              For anything larger than a small fix, open a proposal first so we can agree on it before you build it. Song requests go through the feedback form, not here.
+              For anything larger than a small fix, open a proposal first so we can agree on it before you build it. Song requests go through the feedback form or the Discord server, not here.
     - type: textarea
       id: problem
       attributes:
