@@ -52,7 +52,6 @@ function toTrack(raw: RawTrack): Track {
     const mainArtists = raw.main_artists;
     const featuredArtists = raw.featured_artists;
     const artistLine = joinNames(mainArtists);
-    const audio = `${MEDIA_URL}/audio/${raw.audio_path}`;
 
     let title = raw.title;
     if (featuredArtists.length > 0) {
@@ -85,10 +84,7 @@ function toTrack(raw: RawTrack): Track {
         duration: formatDuration(raw.duration_seconds),
         durationSeconds: raw.duration_seconds,
         cover: coverPattern(raw),
-        stream: audio,
-        // Each audio file in the bucket carries Content-Disposition: attachment with
-        // the song's title, so the same URL saves the file under a readable name.
-        download: audio,
+        stream: `${MEDIA_URL}/audio/${raw.audio_path}`,
     };
 }
 
