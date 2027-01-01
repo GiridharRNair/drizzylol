@@ -52,6 +52,15 @@ export function PlayButton({
     );
 }
 
+function ActiveDot(props: React.ComponentProps<"span">) {
+    return (
+        <span
+            className="absolute bottom-1 size-1 rounded-full bg-current"
+            {...props}
+        />
+    );
+}
+
 export function ShuffleButton({
     className,
     iconClassName = "size-4",
@@ -63,7 +72,7 @@ export function ShuffleButton({
             variant="ghost"
             size="icon-lg"
             className={cn(
-                "rounded-full hover:bg-transparent",
+                "relative rounded-full hover:bg-transparent",
                 shuffled && "text-primary hover:text-primary",
                 className,
             )}
@@ -73,6 +82,7 @@ export function ShuffleButton({
             {...props}
         >
             <ShuffleIcon className={iconClassName} />
+            {shuffled && <ActiveDot data-slot="shuffle-dot" />}
         </Button>
     );
 }
@@ -98,12 +108,7 @@ export function RepeatButton({
             {...props}
         >
             <Icon className={iconClassName} />
-            {repeat !== "off" && (
-                <span
-                    data-slot="repeat-dot"
-                    className="absolute bottom-1 size-1 rounded-full bg-current"
-                />
-            )}
+            {repeat !== "off" && <ActiveDot data-slot="repeat-dot" />}
         </Button>
     );
 }

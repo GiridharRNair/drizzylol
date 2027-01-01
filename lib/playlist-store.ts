@@ -76,6 +76,17 @@ export function createPlaylistStore() {
         return !unsaved;
     }
 
+    function edit(
+        id: string,
+        change: (playlist: Playlist) => Playlist,
+    ): boolean {
+        return update((playlists) =>
+            playlists.map((playlist) =>
+                playlist.id === id ? change(playlist) : playlist,
+            ),
+        );
+    }
+
     return {
         get,
         subscribe(listener: () => void) {
@@ -99,17 +110,37 @@ export function createPlaylistStore() {
                 playlists.filter((playlist) => playlist.id !== id),
             );
         },
+        rename(id: string, name: string): boolean {
+            return edit(id, (playlist) => ({ ...playlist, name }));
+        },
         addSong(id: string, songId: string): boolean {
-            return update((playlists) =>
-                playlists.map((playlist) =>
-                    playlist.id === id && !playlist.songIds.includes(songId)
-                        ? {
-                              ...playlist,
-                              songIds: [...playlist.songIds, songId],
-                          }
-                        : playlist,
-                ),
+            return edit(id, (playlist) =>
+                playlist.songIds.includes(songId)
+                    ? playlist
+                    : { ...playlist, songIds: [...playlist.songIds, songId] },
             );
+        },
+        removeSong(id: string, songId: string): boolean {
+            return edit(id, (playlist) => ({
+                ...playlist,
+                songIds: playlist.songIds.filter((other) => other !== songId),
+            }));
+        },
+        // Only the given songs trade places. Others stay where they are, such as songs that
+        // are no longer on the site, or that another tab has just added.
+        reorder(id: string, songIds: string[]): boolean {
+            return edit(id, (playlist) => {
+                const moved = songIds.filter((songId) =>
+                    playlist.songIds.includes(songId),
+                );
+                let next = 0;
+                return {
+                    ...playlist,
+                    songIds: playlist.songIds.map((songId) =>
+                        moved.includes(songId) ? moved[next++] : songId,
+                    ),
+                };
+            });
         },
     };
 }
