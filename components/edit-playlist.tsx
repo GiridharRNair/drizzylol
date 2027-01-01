@@ -71,7 +71,7 @@ export function EditPlaylistButton({
                 render={
                     <Button
                         variant="ghost"
-                        className="mt-3 -ml-3 size-11 rounded-full text-muted-foreground"
+                        className="mt-3 -ml-3 size-11 rounded-full"
                     />
                 }
                 aria-label={`Edit ${name}`}
