@@ -2,17 +2,15 @@
 
 import { useState } from "react";
 import { EllipsisIcon, EllipsisVerticalIcon, ListPlusIcon } from "lucide-react";
-import { Marquee } from "@/components/marquee";
 import { usePlayer } from "@/components/player-provider";
-import { Cover, SongName } from "@/components/song-details";
-import { Button } from "@/components/ui/button";
+import { SongName } from "@/components/song-details";
 import {
-    Drawer,
-    DrawerContent,
-    DrawerDescription,
-    DrawerTitle,
-    DrawerTrigger,
-} from "@/components/ui/drawer";
+    SongDrawerAction,
+    SongDrawerActions,
+    SongDrawerHeader,
+} from "@/components/song-drawer";
+import { Button } from "@/components/ui/button";
+import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -29,9 +27,6 @@ type MenuProps = {
     vertical?: boolean;
     onAddToQueue: () => void;
 };
-
-const DRAWER_ACTION =
-    "h-12 w-full justify-start gap-4 px-3 text-base [&_svg:not([class*='size-'])]:size-5";
 
 export function SongMenu({
     track,
@@ -104,33 +99,16 @@ function SongDrawer({ track, vertical, onAddToQueue }: MenuProps) {
                 aria-label={`More options for ${track.title}`}
             />
             <DrawerContent>
-                <div className="flex items-center gap-3 border-b px-6 pt-3 pb-4">
-                    <Cover
-                        src={track.cover}
-                        sizes="48px"
-                        eager
-                        className="size-12 shrink-0 rounded-sm"
-                    />
-                    <div className="min-w-0 flex-1">
-                        <DrawerTitle>
-                            <Marquee always>
-                                <SongName track={track} />
-                            </Marquee>
-                        </DrawerTitle>
-                        <DrawerDescription>
-                            <Marquee always>
-                                {[
-                                    ...track.mainArtists,
-                                    ...track.featuredArtists,
-                                ].join(", ")}
-                            </Marquee>
-                        </DrawerDescription>
-                    </div>
-                </div>
-                <div className="px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-                    <Button
-                        variant="ghost"
-                        className={DRAWER_ACTION}
+                <SongDrawerHeader
+                    track={track}
+                    title={<SongName track={track} />}
+                    description={[
+                        ...track.mainArtists,
+                        ...track.featuredArtists,
+                    ].join(", ")}
+                />
+                <SongDrawerActions>
+                    <SongDrawerAction
                         onClick={() => {
                             onAddToQueue();
                             setOpen(false);
@@ -138,8 +116,8 @@ function SongDrawer({ track, vertical, onAddToQueue }: MenuProps) {
                     >
                         <ListPlusIcon />
                         Add to queue
-                    </Button>
-                </div>
+                    </SongDrawerAction>
+                </SongDrawerActions>
             </DrawerContent>
         </Drawer>
     );
