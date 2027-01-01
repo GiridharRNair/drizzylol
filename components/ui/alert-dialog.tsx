@@ -53,7 +53,8 @@ function AlertDialogContent({
 }) {
     return (
         <AlertDialogPortal>
-            <AlertDialogOverlay />
+            {/* Otherwise it is left out inside a drawer. */}
+            <AlertDialogOverlay forceRender />
             <AlertDialogPrimitive.Popup
                 data-slot="alert-dialog-content"
                 data-size={size}

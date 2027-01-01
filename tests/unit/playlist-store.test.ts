@@ -35,6 +35,33 @@ describe("changes", () => {
         expect(reload()).toEqual([{ ...GYM, songIds: ["a", "b", "c"] }]);
     });
 
+    test("a playlist can be renamed", () => {
+        const late = { ...GYM, id: "late" };
+        stubStorage(saved(GYM, late));
+        expect(createPlaylistStore().rename("gym", "Leg day")).toBe(true);
+        expect(reload()).toEqual([{ ...GYM, name: "Leg day" }, late]);
+    });
+
+    test("a song can be removed, and put back where it was", () => {
+        const abc = { ...GYM, songIds: ["a", "b", "c"] };
+        stubStorage(saved(abc));
+        const store = createPlaylistStore();
+        expect(store.removeSong("gym", "b")).toBe(true);
+        expect(reload()).toEqual([{ ...GYM, songIds: ["a", "c"] }]);
+        store.addSong("gym", "b", 1);
+        expect(reload()).toEqual([abc]);
+    });
+
+    test("songs can be reordered around ones that aren't shown", () => {
+        stubStorage(saved({ ...GYM, songIds: ["gone", "a", "b", "new", "c"] }));
+        const store = createPlaylistStore();
+        expect(store.reorder("gym", ["c", "a", "b"])).toBe(true);
+        expect(reload()[0].songIds).toEqual(["gone", "c", "a", "new", "b"]);
+        // One of them was just removed in another tab.
+        store.reorder("gym", ["b", "removed", "a", "c"]);
+        expect(reload()[0].songIds).toEqual(["gone", "b", "a", "new", "c"]);
+    });
+
     test("only the chosen playlist is removed", () => {
         const late = { ...GYM, id: "late" };
         stubStorage(saved(GYM, late));
@@ -71,7 +98,12 @@ describe("two tabs", () => {
 
         one.addSong("gym", "c");
         const { playlist } = two.create("Chill");
-        const expected = [{ ...GYM, songIds: ["a", "b", "c"] }, playlist];
+        one.rename("gym", "Leg day");
+        two.reorder("gym", ["b", "a"]);
+        const expected = [
+            { ...GYM, name: "Leg day", songIds: ["b", "a", "c"] },
+            playlist,
+        ];
         expect(reload()).toEqual(expected);
         expect(two.get()).toEqual(expected);
     });

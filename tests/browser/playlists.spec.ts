@@ -9,11 +9,13 @@ import {
 } from "./fixtures/player";
 import {
     addToPlaylist,
+    editPanel,
     emptyPlaylist,
     expectPlaylistPage,
     glideTo,
     nameNewPlaylist,
     newPlaylistDialog,
+    openEditPanel,
     openPlaylist,
     openPlaylistSubmenu,
     playlistItem,
@@ -40,10 +42,9 @@ async function newPlaylist(page: Page, name: string) {
     await nameNewPlaylist(page, name);
 }
 
-function deleteButtons(page: Page) {
+function deleteDialog(page: Page) {
     const dialog = page.getByRole("alertdialog");
     return {
-        open: page.getByRole("button", { name: /^Delete / }),
         dialog,
         cancel: dialog.getByRole("button", { name: "Cancel" }),
         confirm: dialog.getByRole("button", { name: "Delete" }),
@@ -246,13 +247,14 @@ test.describe("on a desktop", () => {
         await startSong(page, 0);
         await seekTo(page, 10);
 
-        const { open, dialog, cancel, confirm } = deleteButtons(page);
-        await open.click();
+        const { dialog, cancel, confirm } = deleteDialog(page);
+        await openEditPanel(page);
+        await editPanel(page).remove.click();
         await cancel.click();
         await expect(dialog).toHaveCount(0);
-        await expect(songs(page)).toHaveCount(2);
+        await expect(editPanel(page).removes).toHaveCount(2);
 
-        await open.click();
+        await editPanel(page).remove.click();
         await confirm.click();
         await expect(page).toHaveURL("/");
         await expect(toast(page, "Deleted Gym")).toBeVisible();
