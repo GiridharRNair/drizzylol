@@ -50,7 +50,7 @@ export function QueueButton({
 }
 
 function UpNext() {
-    const { track, collection, queued, remaining, repeat } = usePlayer();
+    const { track, collection, hasNext, repeat } = usePlayer();
     const closeRef = useRef<HTMLButtonElement>(null);
     const playingId = useId();
     if (!track || !collection) return null;
@@ -87,7 +87,7 @@ function UpNext() {
                 </section>
                 <Queue onEmpty={() => closeRef.current?.focus()} />
                 <Remaining />
-                {queued.length + remaining.length === 0 && (
+                {!hasNext && (
                     <p className="text-muted-foreground">
                         Nothing plays after this song.
                     </p>
@@ -155,26 +155,22 @@ function Queue({ onEmpty }: { onEmpty: () => void }) {
 }
 
 function Remaining() {
-    const { collection, remaining, reorderRemaining, repeat } = usePlayer();
+    const { collection, remaining, again, reorderRemaining } = usePlayer();
     const titleId = useId();
-    if (!collection || remaining.length === 0) return null;
-
-    // The current song is always a full round away, so its next turn can't be moved.
-    const again = repeat === "off" ? undefined : remaining.at(-1);
-    const songs = again ? remaining.slice(0, -1) : remaining;
+    if (!collection || (remaining.length === 0 && !again)) return null;
 
     return (
         <section>
             <Heading id={titleId}>Next from {collection.name}</Heading>
             <ReorderableList
-                items={songs}
+                items={remaining}
                 nameOf={(track) => track.title}
                 onReorder={reorderRemaining}
                 pinned={
                     again && (
                         <Song
                             track={again}
-                            eager={songs.length < EAGER_COVERS}
+                            eager={remaining.length < EAGER_COVERS}
                         />
                     )
                 }

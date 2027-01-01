@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { IconSquare } from "@/components/icon-square";
 import { openNewPlaylist } from "@/components/new-playlist-dialog";
-import { usePlayer } from "@/components/player-provider";
 import { SongName } from "@/components/song-details";
 import {
     SongDrawerAction,
@@ -25,22 +24,15 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-    announceChange,
-    playlistStore,
-    usePlaylists,
-} from "@/hooks/use-playlists";
-import { playlistCollectionId } from "@/lib/playlists";
+import { usePlaylistEdits } from "@/hooks/use-playlist-edits";
+import { announceChange, usePlaylists } from "@/hooks/use-playlists";
 import type { Playlist } from "@/models/playlist";
 import type { Track } from "@/models/track";
 
 function useAddTo(track: Track) {
-    const { updateTracks } = usePlayer();
-    return ({ id, name }: Playlist) => {
-        const saved = playlistStore.addSong(id, track.id);
-        updateTracks(playlistCollectionId(id), (tracks) => [...tracks, track]);
-        announceChange(saved, `Added to ${name}`);
-    };
+    const { addSong } = usePlaylistEdits();
+    return ({ id, name }: Playlist) =>
+        announceChange(addSong(id, track), `Added to ${name}`);
 }
 
 // For a menu of its own, or a submenu.

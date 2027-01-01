@@ -12,14 +12,15 @@ import {
     type SetStateAction,
 } from "react";
 import {
+    queueAll,
     queueFrom,
     songsAfter,
+    withCollection,
+    withCurrent,
     withSongsAfter,
-    withTracks,
     type CollectionQueue,
 } from "@/lib/collection-queue";
 import { IMAGE_SIZES, sized } from "@/lib/image";
-import { shuffle } from "@/lib/shuffle";
 import type { Collection } from "@/models/collection";
 import type { QueuedSong } from "@/models/queued-song";
 import type { RepeatMode } from "@/models/repeat-mode";
@@ -38,15 +39,17 @@ const NEXT_REPEAT_MODE: Record<RepeatMode, RepeatMode> = {
 type Player = {
     track: Track | null;
     collection: Collection | null;
-    // Changes the songs of a collection, if it is the one being played.
-    updateTracks: (
+    // Changes a collection, if it is the one being played.
+    updateCollection: (
         collectionId: string,
-        change: (tracks: Track[]) => Track[],
+        change: (collection: Collection) => Collection,
     ) => void;
     // Songs added with "Add to queue", which play before the remaining ones.
     queued: QueuedSong[];
     setQueued: Dispatch<SetStateAction<QueuedSong[]>>;
     remaining: Track[];
+    // The current song's next turn, which comes after the remaining ones if they repeat.
+    again: Track | null;
     reorderRemaining: (songs: Track[]) => void;
     playing: boolean;
     audioRef: RefObject<HTMLAudioElement | null>;
@@ -116,8 +119,10 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         collectionQueue.index === collectionQueue.order.length - 1;
     // Repeat one wraps around too, so skipping always leads to another song.
     const wraps = repeat !== "off";
-    const remaining = collectionQueue ? songsAfter(collectionQueue, wraps) : [];
-    const hasNext = queued.length > 0 || remaining.length > 0;
+    const { remaining, again } = collectionQueue
+        ? songsAfter(collectionQueue, wraps)
+        : { remaining: [], again: null };
+    const hasNext = queued.length > 0 || remaining.length > 0 || again !== null;
 
     const toggle = useCallback(() => {
         const audio = audioRef.current;
@@ -173,11 +178,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     );
 
     const playAll = useCallback(
-        (collection: Collection) => {
-            const { tracks } = collection;
-            const order = shuffled ? shuffle(tracks) : tracks;
-            start({ collection, order, index: 0 });
-        },
+        (collection: Collection) => start(queueAll(collection, shuffled)),
         [shuffled, start],
     );
 
@@ -201,11 +202,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         [collectionQueue, wraps],
     );
 
-    const updateTracks = useCallback<Player["updateTracks"]>(
+    const updateCollection = useCallback<Player["updateCollection"]>(
         (collectionId, change) =>
             setCollectionQueue((queue) =>
                 queue?.collection.id === collectionId
-                    ? withTracks(queue, change(queue.collection.tracks))
+                    ? withCollection(queue, change(queue.collection))
                     : queue,
             ),
         [],
@@ -227,7 +228,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         if (queued.length > 0) return startQueued(queued);
         if (!collectionQueue || !hasNext) return;
         const { order, index } = collectionQueue;
-        start({ ...collectionQueue, index: (index + 1) % order.length });
+        start(withCurrent(collectionQueue, (index + 1) % order.length));
     }, [queued, collectionQueue, hasNext, start, startQueued]);
 
     const previous = useCallback(() => {
@@ -238,10 +239,12 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             // The song before a queued one is where the collection left off.
             if (queuedTrack) return start(collectionQueue);
             if (index > 0 || wraps)
-                return start({
-                    ...collectionQueue,
-                    index: (index - 1 + order.length) % order.length,
-                });
+                return start(
+                    withCurrent(
+                        collectionQueue,
+                        (index - 1 + order.length) % order.length,
+                    ),
+                );
         }
         audio.currentTime = 0;
         if (audio.paused) toggle();
@@ -319,10 +322,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             value={{
                 track,
                 collection,
-                updateTracks,
+                updateCollection,
                 queued,
                 setQueued,
                 remaining,
+                again,
                 reorderRemaining,
                 playing,
                 audioRef,
