@@ -158,10 +158,17 @@ export function ReorderableList<T extends { id: string }>({
             event.stopPropagation();
             release();
         }
+        // Otherwise letting go while still moving counts as a fling, and the browser ignores
+        // taps until that is over. React can't do this, as its touchmove listener is passive.
+        function onTouchMove(event: TouchEvent) {
+            event.preventDefault();
+        }
         window.addEventListener("keydown", onKeyDown, { capture: true });
+        window.addEventListener("touchmove", onTouchMove, { passive: false });
         return () => {
             cancelAnimationFrame(frame);
             window.removeEventListener("keydown", onKeyDown, { capture: true });
+            window.removeEventListener("touchmove", onTouchMove);
         };
     }, [dragging]);
 
