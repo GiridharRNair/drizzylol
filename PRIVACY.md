@@ -5,7 +5,8 @@ This is a plain-language summary of what data 6ix leaks collects. The [Privacy P
 ## In short
 
 - No accounts, sign-ups, comments, payments, or ads
-- No cookies or browser storage set by the site's code
+- No cookies set by the site's code
+- Playlists you make are saved only in your browser
 - No personal information sold or rented
 - Visit statistics are collected in aggregate, not tied to a name or account
 
@@ -26,12 +27,14 @@ The site's font is bundled with the site at build time, so loading a page does n
 You can check these claims in this repository:
 
 - The site is a static export with no server, database, or login.
-- The code does not use cookies, `localStorage`, or `sessionStorage`. Settings like grid or list view reset when you reload the page.
+- The code does not use cookies or `sessionStorage`. Settings like grid or list view reset when you reload the page.
+- The code uses `localStorage` only for playlists: each one's name, a random ID, and the IDs of its songs. Nothing is saved until you make a playlist. Names and songs never leave your browser. The random ID is in the address of the playlist's page, so it can appear in the request logs above.
 - Songs and covers load directly from `media.drizzy.lol`.
 - Analytics are added by Cloudflare when the site is served, not by code in this repository.
 
 ## Keeping and deleting data
 
+- **Playlists** stay in your browser until you delete them or clear the site's data. Some browsers, such as Safari, may delete them if you don't visit for a while. 6ix leaks has no copy and cannot restore them.
 - **Analytics and request logs** are kept by Cloudflare and GitHub under their own policies. 6ix leaks cannot delete them.
 - **Emails** are kept as long as needed to handle the request and are deleted on request. Takedown requests are kept as a record.
 - **Discord messages** stay on the server until they are deleted. You can delete your own at any time.

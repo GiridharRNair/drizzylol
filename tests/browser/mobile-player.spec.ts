@@ -78,7 +78,7 @@ test.describe("with working audio", () => {
             .locator("p:first-child");
         const [first, second] = (await titles.allTextContents()).slice(0, 2);
 
-        // Like Spotify's, the bar has only play/pause until it is opened.
+        // Like Spotify's, the bar leaves these out until it is opened.
         await expect(
             bar.getByRole("button", {
                 name: /^(Shuffle|Next|Previous|Repeat)/,

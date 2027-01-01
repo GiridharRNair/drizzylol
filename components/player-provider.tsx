@@ -70,9 +70,29 @@ function withSongsAfter(
     };
 }
 
+// The current song and the order of the songs after it stay as they are. Only handles added
+// songs so far, which go last.
+function withTracks(
+    { collection, order, index }: CollectionQueue,
+    tracks: Track[],
+): CollectionQueue {
+    const known = new Set(collection.tracks.map((track) => track.id));
+    const added = tracks.filter((track) => !known.has(track.id));
+    return {
+        collection: { ...collection, tracks },
+        order: [...order, ...added],
+        index,
+    };
+}
+
 type Player = {
     track: Track | null;
     collection: Collection | null;
+    // Changes the songs of a collection, if it is the one being played.
+    updateTracks: (
+        collectionId: string,
+        change: (tracks: Track[]) => Track[],
+    ) => void;
     // Songs added with "Add to queue", which play before the remaining ones.
     queued: QueuedSong[];
     setQueued: Dispatch<SetStateAction<QueuedSong[]>>;
@@ -231,6 +251,16 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         [collectionQueue, wraps],
     );
 
+    const updateTracks = useCallback<Player["updateTracks"]>(
+        (collectionId, change) =>
+            setCollectionQueue((queue) =>
+                queue?.collection.id === collectionId
+                    ? withTracks(queue, change(queue.collection.tracks))
+                    : queue,
+            ),
+        [],
+    );
+
     const toggleShuffle = useCallback(() => {
         setShuffled(!shuffled);
         if (!collectionQueue) return;
@@ -339,6 +369,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             value={{
                 track,
                 collection,
+                updateTracks,
                 queued,
                 setQueued,
                 remaining,
