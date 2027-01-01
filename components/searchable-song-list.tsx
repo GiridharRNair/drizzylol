@@ -12,9 +12,11 @@ import type { Collection } from "@/models/collection";
 export function SearchableSongList({
     collection,
     header,
+    whenEmpty = "No songs",
 }: {
     collection: Collection;
     header?: React.ReactNode;
+    whenEmpty?: string;
 }) {
     const [query, setQuery] = useState("");
     const shown = useSearchResults(collection.tracks, query);
@@ -34,7 +36,7 @@ export function SearchableSongList({
                 <Songs shown={shown} collection={collection} />
             ) : (
                 <p className="py-24 text-center text-sm text-muted-foreground">
-                    No songs
+                    {collection.tracks.length > 0 ? "No songs" : whenEmpty}
                 </p>
             )}
         </>
