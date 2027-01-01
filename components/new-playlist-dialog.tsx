@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
+import { PlaylistNameField } from "@/components/playlist-name-field";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -13,12 +14,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { announceChange, playlistStore } from "@/hooks/use-playlists";
 import { playlistHref } from "@/lib/playlists";
 import type { Track } from "@/models/track";
-
-const MAX_NAME_LENGTH = 100;
 
 const dialog = DialogPrimitive.createHandle<Track | null>();
 
@@ -42,7 +40,6 @@ export function NewPlaylistDialog() {
 
 function NewPlaylistForm({ song }: { song: Track | null }) {
     const router = useRouter();
-    const inputId = useId();
     const [text, setText] = useState("");
     const name = text.trim();
 
@@ -68,19 +65,9 @@ function NewPlaylistForm({ song }: { song: Track | null }) {
                     browser data deletes them.
                 </DialogDescription>
             </DialogHeader>
-            {/* Safari ignores autoComplete="off", and offers to fill in people's own names if
-                the label or placeholder has the word "name" in it. */}
-            <label htmlFor={inputId} className="sr-only">
-                Playlist
-            </label>
-            <Input
-                id={inputId}
+            <PlaylistNameField
                 value={text}
                 onChange={(event) => setText(event.target.value)}
-                placeholder="My playlist"
-                maxLength={MAX_NAME_LENGTH}
-                autoComplete="off"
-                className="h-10"
             />
             <DialogFooter>
                 <DialogClose render={<Button variant="outline" />}>
