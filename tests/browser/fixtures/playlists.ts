@@ -107,3 +107,34 @@ export async function addToPlaylist(
         await expect(page.getByRole("menu")).toHaveCount(0);
     }
 }
+
+export function editPanel(page: Page) {
+    const panel = page.getByRole("dialog", { name: "Edit playlist" });
+    const list = panel.getByRole("list", { name: "Songs" });
+    return {
+        panel,
+        list,
+        name: panel.getByRole("textbox", { name: "Playlist", exact: true }),
+        titles: () =>
+            list
+                .getByRole("listitem")
+                .locator("p:first-child")
+                .allTextContents(),
+        handles: list.getByRole("button", { name: /^Move / }),
+        removes: list.getByRole("button", { name: /^Remove / }),
+        status: panel.getByRole("status"),
+        remove: panel.getByRole("button", { name: "Delete playlist" }),
+        close: panel.getByRole("button", { name: "Close" }),
+    };
+}
+
+// The panel slides in, so wait until it has stopped moving.
+export async function openEditPanel(page: Page) {
+    await page.getByRole("button", { name: /^Edit / }).click();
+    await expect(editPanel(page).panel).toBeInViewport({ ratio: 1 });
+}
+
+export async function closeEditPanel(page: Page) {
+    await editPanel(page).close.click();
+    await expect(editPanel(page).panel).toHaveCount(0);
+}

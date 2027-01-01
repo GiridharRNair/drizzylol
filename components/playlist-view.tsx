@@ -3,26 +3,15 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeftIcon, Trash2Icon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import { CollectionButtons } from "@/components/collection-buttons";
 import {
     CollectionHeader,
     HEADER_COVER_SIZES,
 } from "@/components/collection-header";
+import { EditPlaylistButton } from "@/components/edit-playlist";
 import { SearchableSongList } from "@/components/searchable-song-list";
 import { Cover } from "@/components/song-details";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import {
     announceChange,
@@ -64,6 +53,7 @@ export function PlaylistView({ catalog }: { catalog: Track[] }) {
             collection={collection}
             header={
                 <PlaylistHeader
+                    playlist={playlist}
                     collection={collection}
                     onDelete={() => remove(playlist)}
                 />
@@ -74,9 +64,11 @@ export function PlaylistView({ catalog }: { catalog: Track[] }) {
 }
 
 function PlaylistHeader({
+    playlist,
     collection,
     onDelete,
 }: {
+    playlist: Playlist;
     collection: Collection;
     onDelete: () => void;
 }) {
@@ -89,7 +81,11 @@ function PlaylistHeader({
                 {collection.tracks.length > 0 && (
                     <CollectionButtons collection={collection} />
                 )}
-                <DeleteButton name={collection.name} onDelete={onDelete} />
+                <EditPlaylistButton
+                    playlist={playlist}
+                    tracks={collection.tracks}
+                    onDelete={onDelete}
+                />
             </div>
         </CollectionHeader>
     );
@@ -119,46 +115,6 @@ function PlaylistCover({ tracks }: { tracks: Track[] }) {
                 />
             ))}
         </div>
-    );
-}
-
-function DeleteButton({
-    name,
-    onDelete,
-}: {
-    name: string;
-    onDelete: () => void;
-}) {
-    return (
-        <AlertDialog>
-            <AlertDialogTrigger
-                render={
-                    <Button
-                        variant="ghost"
-                        className="mt-3 size-11 rounded-full text-muted-foreground"
-                    />
-                }
-                aria-label={`Delete ${name}`}
-            >
-                <Trash2Icon className="size-5" />
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle className="max-w-full wrap-break-word">
-                        Delete {name}?
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                        This action cannot be undone
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction variant="destructive" onClick={onDelete}>
-                        Delete
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
     );
 }
 
