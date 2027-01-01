@@ -15,6 +15,7 @@ import {
     titles,
     upNextDialog,
 } from "./fixtures/queue";
+import * as reorder from "./fixtures/reorder";
 import { drag } from "./fixtures/touch";
 
 function queue(page: Page) {
@@ -67,28 +68,21 @@ async function closeQueue(page: Page) {
     await expect(queue(page).dialog).toHaveCount(0);
 }
 
-async function centerOf(
+function centerOf(
     page: Page,
     index: number,
     handles: Locator = queue(page).handles,
 ) {
-    const box = await handles.nth(index).boundingBox();
-    if (!box) throw new Error("Not on screen");
-    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    return reorder.centerOf(handles.nth(index));
 }
 
-// Takes hold of a row and moves it over another one, without letting go.
-async function dragOver(
+function dragOver(
     page: Page,
     from: number,
     to: number,
-    handles?: Locator,
+    handles: Locator = queue(page).handles,
 ) {
-    const start = await centerOf(page, from, handles);
-    const end = await centerOf(page, to, handles);
-    await page.mouse.move(start.x, start.y);
-    await page.mouse.down();
-    await page.mouse.move(end.x, end.y, { steps: 5 });
+    return reorder.dragOver(page, handles.nth(from), handles.nth(to));
 }
 
 test.describe("on a desktop", () => {
