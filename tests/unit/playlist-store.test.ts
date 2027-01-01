@@ -42,14 +42,10 @@ describe("changes", () => {
         expect(reload()).toEqual([{ ...GYM, name: "Leg day" }, late]);
     });
 
-    test("a song can be removed, and put back where it was", () => {
-        const abc = { ...GYM, songIds: ["a", "b", "c"] };
-        stubStorage(saved(abc));
-        const store = createPlaylistStore();
-        expect(store.removeSong("gym", "b")).toBe(true);
+    test("a song can be removed", () => {
+        stubStorage(saved({ ...GYM, songIds: ["a", "b", "c"] }));
+        expect(createPlaylistStore().removeSong("gym", "b")).toBe(true);
         expect(reload()).toEqual([{ ...GYM, songIds: ["a", "c"] }]);
-        store.addSong("gym", "b", 1);
-        expect(reload()).toEqual([abc]);
     });
 
     test("songs can be reordered around ones that aren't shown", () => {

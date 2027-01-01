@@ -113,15 +113,11 @@ export function createPlaylistStore() {
         rename(id: string, name: string): boolean {
             return edit(id, (playlist) => ({ ...playlist, name }));
         },
-        // Goes last, unless a place is given.
-        addSong(id: string, songId: string, index = Infinity): boolean {
+        addSong(id: string, songId: string): boolean {
             return edit(id, (playlist) =>
                 playlist.songIds.includes(songId)
                     ? playlist
-                    : {
-                          ...playlist,
-                          songIds: playlist.songIds.toSpliced(index, 0, songId),
-                      },
+                    : { ...playlist, songIds: [...playlist.songIds, songId] },
             );
         },
         removeSong(id: string, songId: string): boolean {

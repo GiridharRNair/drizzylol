@@ -33,7 +33,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePlaylistEdits } from "@/hooks/use-playlist-edits";
-import { announceChange, playlistStore } from "@/hooks/use-playlists";
+import { announceChange } from "@/hooks/use-playlists";
 import { playlistIdOf } from "@/lib/playlists";
 import type { Collection } from "@/models/collection";
 import type { Track } from "@/models/track";
@@ -80,17 +80,7 @@ function useRemoveFromPlaylist(track: Track, collection: Collection) {
     const id = playlistIdOf(collection);
     if (id === null) return undefined;
 
-    return () => {
-        const index = playlistStore
-            .get()
-            .find((playlist) => playlist.id === id)
-            ?.songIds.indexOf(track.id);
-        announceChange(
-            edits.removeSong(id, track),
-            `Removed from ${collection.name}`,
-            () => announceChange(edits.addSong(id, track, index)),
-        );
-    };
+    return () => announceChange(edits.removeSong(id, track));
 }
 
 // The menu goes away with the song it is for, so the song is removed once the menu has
