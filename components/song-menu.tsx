@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { EllipsisIcon, EllipsisVerticalIcon, ListPlusIcon } from "lucide-react";
+import {
+    CirclePlusIcon,
+    EllipsisIcon,
+    EllipsisVerticalIcon,
+    ListPlusIcon,
+} from "lucide-react";
+import {
+    AddToPlaylistDrawer,
+    PlaylistMenuItems,
+} from "@/components/add-to-playlist";
 import { usePlayer } from "@/components/player-provider";
 import { SongName } from "@/components/song-details";
 import {
@@ -15,6 +24,9 @@ import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
@@ -84,6 +96,15 @@ function SongDropdown({ track, vertical, onAddToQueue }: MenuProps) {
                     <ListPlusIcon />
                     Add to queue
                 </DropdownMenuItem>
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger>
+                        <CirclePlusIcon />
+                        Add to playlist
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="max-w-64">
+                        <PlaylistMenuItems track={track} />
+                    </DropdownMenuSubContent>
+                </DropdownMenuSub>
             </DropdownMenuContent>
         </DropdownMenu>
     );
@@ -117,6 +138,14 @@ function SongDrawer({ track, vertical, onAddToQueue }: MenuProps) {
                         <ListPlusIcon />
                         Add to queue
                     </SongDrawerAction>
+                    <AddToPlaylistDrawer
+                        track={track}
+                        onDone={() => setOpen(false)}
+                        render={<SongDrawerAction />}
+                    >
+                        <CirclePlusIcon />
+                        Add to playlist
+                    </AddToPlaylistDrawer>
                 </SongDrawerActions>
             </DrawerContent>
         </Drawer>
