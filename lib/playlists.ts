@@ -3,13 +3,21 @@ import type { Playlist } from "@/models/playlist";
 import type { Track } from "@/models/track";
 
 const COVERS_IN_GRID = 4;
+const COLLECTION_ID_PREFIX = "playlist:";
 
 export function playlistHref(id: string): string {
     return `/playlists?id=${encodeURIComponent(id)}`;
 }
 
 export function playlistCollectionId(id: string): string {
-    return `playlist:${id}`;
+    return COLLECTION_ID_PREFIX + id;
+}
+
+// The ID of the playlist that a collection is, or null if it isn't one.
+export function playlistIdOf({ id }: Collection): string | null {
+    return id.startsWith(COLLECTION_ID_PREFIX)
+        ? id.slice(COLLECTION_ID_PREFIX.length)
+        : null;
 }
 
 // Songs that are no longer on the site are left out.
