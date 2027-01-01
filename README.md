@@ -15,8 +15,9 @@ Join the [Discord server](https://discord.gg/vQDEu3XY4a) to discuss the catalog,
 ## Features
 
 - Browse songs by era, from _Room for Improvement_ to _Iceman_
-- Stream songs in the browser without an account, sign-ups, or tracking cookies
-- Create custom playlists (coming soon)
+- Stream songs in the browser, with shuffle, repeat, and a queue you can reorder
+- Create playlists, saved only in your browser
+- No account, sign-ups, or tracking cookies
 
 ## Takedown requests
 
@@ -34,7 +35,7 @@ At build time, the site reads the track list from `media.drizzy.lol/tracks.json`
 app/            Pages, including the home page, era pages, and legal pages
 components/     UI components (player, song list, sidebar, search)
 lib/            Data loading, search, and image helpers
-models/         TypeScript types for tracks and eras
+models/         TypeScript types for tracks, eras, and playlists
 public/eras/    Optimized era artwork and social preview images
 tests/unit/     Unit tests for search and catalog logic, using a made-up catalog
 tests/browser/  Browser tests for the player, search, and views

@@ -7,11 +7,14 @@ import {
     useEffect,
     useRef,
     useState,
+    type Dispatch,
     type RefObject,
+    type SetStateAction,
 } from "react";
 import { IMAGE_SIZES, sized } from "@/lib/image";
 import { shuffle } from "@/lib/shuffle";
 import type { Collection } from "@/models/collection";
+import type { QueuedSong } from "@/models/queued-song";
 import type { RepeatMode } from "@/models/repeat-mode";
 import type { Track } from "@/models/track";
 
@@ -52,12 +55,49 @@ function songsAfter(
     return wraps ? [...rest, ...order.slice(0, index + 1)] : rest;
 }
 
+function withSongsAfter(
+    { collection, order, index }: CollectionQueue,
+    songs: Track[],
+    wraps: boolean,
+): CollectionQueue {
+    const unplayed = order.slice(index + 1);
+    const end = songs.findLastIndex((song) => unplayed.includes(song)) + 1;
+    const before = wraps ? songs.slice(end) : order.slice(0, index);
+    return {
+        collection,
+        order: [...before, order[index], ...songs.slice(0, end)],
+        index: before.length,
+    };
+}
+
+// The current song and the order of the songs after it stay as they are. Only handles added
+// songs so far, which go last.
+function withTracks(
+    { collection, order, index }: CollectionQueue,
+    tracks: Track[],
+): CollectionQueue {
+    const known = new Set(collection.tracks.map((track) => track.id));
+    const added = tracks.filter((track) => !known.has(track.id));
+    return {
+        collection: { ...collection, tracks },
+        order: [...order, ...added],
+        index,
+    };
+}
+
 type Player = {
     track: Track | null;
     collection: Collection | null;
+    // Changes the songs of a collection, if it is the one being played.
+    updateTracks: (
+        collectionId: string,
+        change: (tracks: Track[]) => Track[],
+    ) => void;
     // Songs added with "Add to queue", which play before the remaining ones.
-    queued: Track[];
+    queued: QueuedSong[];
+    setQueued: Dispatch<SetStateAction<QueuedSong[]>>;
     remaining: Track[];
+    reorderRemaining: (songs: Track[]) => void;
     playing: boolean;
     audioRef: RefObject<HTMLAudioElement | null>;
     play: (track: Track, collection: Collection) => void;
@@ -109,7 +149,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const audioRef = useRef<HTMLAudioElement>(null);
     const [collectionQueue, setCollectionQueue] =
         useState<CollectionQueue | null>(null);
-    const [queued, setQueued] = useState<Track[]>([]);
+    const [queued, setQueued] = useState<QueuedSong[]>([]);
+    const nextQueuedId = useRef(0);
     // The queued song that is playing. The collection keeps its place meanwhile.
     const [queuedTrack, setQueuedTrack] = useState<Track | null>(null);
     const [shuffled, setShuffled] = useState(false);
@@ -165,9 +206,9 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     );
 
     const startQueued = useCallback(
-        ([song, ...rest]: Track[]) => {
-            load(song);
-            setQueuedTrack(song);
+        ([{ track }, ...rest]: QueuedSong[]) => {
+            load(track);
+            setQueuedTrack(track);
             setQueued(rest);
         },
         [load],
@@ -193,12 +234,31 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const addToQueue = useCallback(
         (song: Track, collection: Collection) => {
             if (!track) return play(song, collection);
-            const songs = [...queued, song];
+            const id = String(nextQueuedId.current++);
+            const songs = [...queued, { id, track: song }];
             // Playback has run out, so there is no current song to wait for.
             if (audioRef.current?.ended) startQueued(songs);
             else setQueued(songs);
         },
         [track, queued, play, startQueued],
+    );
+
+    const reorderRemaining = useCallback(
+        (songs: Track[]) => {
+            if (!collectionQueue) return;
+            setCollectionQueue(withSongsAfter(collectionQueue, songs, wraps));
+        },
+        [collectionQueue, wraps],
+    );
+
+    const updateTracks = useCallback<Player["updateTracks"]>(
+        (collectionId, change) =>
+            setCollectionQueue((queue) =>
+                queue?.collection.id === collectionId
+                    ? withTracks(queue, change(queue.collection.tracks))
+                    : queue,
+            ),
+        [],
     );
 
     const toggleShuffle = useCallback(() => {
@@ -309,8 +369,11 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
             value={{
                 track,
                 collection,
+                updateTracks,
                 queued,
+                setQueued,
                 remaining,
+                reorderRemaining,
                 playing,
                 audioRef,
                 play,

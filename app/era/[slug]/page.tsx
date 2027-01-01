@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CollectionButtons } from "@/components/collection-buttons";
+import {
+    CollectionHeader,
+    HEADER_COVER_SIZES,
+} from "@/components/collection-header";
 import { SearchableSongList } from "@/components/searchable-song-list";
 import { getEra } from "@/lib/catalog";
 import { eraImage } from "@/lib/era-image";
 import { sized } from "@/lib/image";
 import { ERAS } from "@/lib/eras";
-import { cn } from "@/lib/utils";
 import type { Era } from "@/models/era";
-
-const COVER = "aspect-square w-32 shrink-0 rounded-md sm:w-44 md:w-52";
 
 export function generateStaticParams() {
     return ERAS.map(({ slug }) => ({ slug }));
@@ -60,24 +61,21 @@ export default async function EraPage({ params }: PageProps<"/era/[slug]">) {
 
 function EraHeader({ era }: { era: Era }) {
     return (
-        <section className="mt-2 mb-8 flex items-end gap-4 md:gap-6">
-            <div className={cn("relative overflow-hidden bg-muted", COVER)}>
+        <CollectionHeader
+            name={era.name}
+            cover={
                 <Image
                     src={eraImage(era.slug)}
                     alt=""
                     fill
-                    sizes="(min-width: 768px) 208px, (min-width: 640px) 176px, 128px"
+                    sizes={HEADER_COVER_SIZES}
                     loading="eager"
                     fetchPriority="high"
                     className="object-cover"
                 />
-            </div>
-            <div className="min-w-0">
-                <h1 className="text-2xl font-light md:text-4xl">{era.name}</h1>
-                {era.tracks.length > 0 && (
-                    <CollectionButtons collection={era} />
-                )}
-            </div>
-        </section>
+            }
+        >
+            {era.tracks.length > 0 && <CollectionButtons collection={era} />}
+        </CollectionHeader>
     );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, CirclePlusIcon } from "lucide-react";
+import { AddToPlaylistDrawer } from "@/components/add-to-playlist";
 import { Marquee } from "@/components/marquee";
 import {
     LOAD_ERROR,
@@ -33,9 +34,9 @@ export function MobilePlayer({ track }: { track: Track }) {
     const played = length ? (position / length) * 100 : 0;
 
     return (
-        <Drawer>
-            <footer className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                <div className="pointer-events-auto relative flex items-center gap-2 rounded-2xl border bg-background/90 p-2 shadow-lg backdrop-blur-md">
+        <footer className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+            <div className="pointer-events-auto relative flex items-center gap-2 rounded-2xl border bg-background/90 p-2 shadow-lg backdrop-blur-md">
+                <Drawer>
                     <DrawerTrigger className="flex min-w-0 flex-1 items-center gap-3 text-left outline-none after:absolute after:inset-0 after:rounded-[inherit] focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
                         <Cover
                             src={track.cover}
@@ -59,20 +60,31 @@ export function MobilePlayer({ track }: { track: Track }) {
                             </span>
                         </span>
                     </DrawerTrigger>
-                    <PlayButton className="z-10 size-10" />
-                    <span
-                        data-slot="player-progress"
-                        aria-hidden
-                        className="pointer-events-none absolute -inset-px rounded-[inherit] border-b-2 border-primary mask-[linear-gradient(to_right,black_var(--played),transparent_var(--played))]"
-                        style={{ "--played": `${played}%` } as CSSProperties}
-                    />
-                </div>
-            </footer>
-
-            <DrawerContent className="data-[swipe-axis=y]:[--drawer-content-height:100dvh] data-[swipe-axis=y]:[--drawer-content-max-height:none] data-[swipe-direction=down]:rounded-none data-[swipe-direction=down]:border-t-0">
-                <FullScreenPlayer track={track} playback={playback} />
-            </DrawerContent>
-        </Drawer>
+                    <DrawerContent className="data-[swipe-axis=y]:[--drawer-content-height:100dvh] data-[swipe-axis=y]:[--drawer-content-max-height:none] data-[swipe-direction=down]:rounded-none data-[swipe-direction=down]:border-t-0">
+                        <FullScreenPlayer track={track} playback={playback} />
+                    </DrawerContent>
+                </Drawer>
+                <AddToPlaylistDrawer
+                    track={track}
+                    render={
+                        <Button
+                            variant="ghost"
+                            className="z-10 size-10 rounded-full"
+                        />
+                    }
+                    aria-label="Add to playlist"
+                >
+                    <CirclePlusIcon className="size-5" />
+                </AddToPlaylistDrawer>
+                <PlayButton className="z-10 size-10" />
+                <span
+                    data-slot="player-progress"
+                    aria-hidden
+                    className="pointer-events-none absolute -inset-px rounded-[inherit] border-b-2 border-primary mask-[linear-gradient(to_right,black_var(--played),transparent_var(--played))]"
+                    style={{ "--played": `${played}%` } as CSSProperties}
+                />
+            </div>
+        </footer>
     );
 }
 

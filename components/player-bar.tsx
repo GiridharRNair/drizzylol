@@ -1,6 +1,7 @@
 "use client";
 
 import { Volume2Icon, VolumeXIcon } from "lucide-react";
+import { AddToPlaylistMenu } from "@/components/add-to-playlist";
 import { Marquee } from "@/components/marquee";
 import { MobilePlayer } from "@/components/mobile-player";
 import {
@@ -63,6 +64,7 @@ function PlayerBar({ track }: { track: Track }) {
                         </Marquee>
                     </p>
                 </div>
+                <AddToPlaylistMenu track={track} />
             </div>
             <div className="flex w-full max-w-2xl flex-col items-center justify-self-center">
                 <div className="z-10 -mb-1.5 flex items-center gap-1">

@@ -13,7 +13,8 @@ function player(page: Page) {
     const button = (name: string | RegExp) =>
         page.locator("footer").getByRole("button", { name });
     return {
-        play: button("Play"),
+        // "Add to playlist" has "play" in it too.
+        play: button(/^Play$/),
         shuffle: button("Shuffle"),
         previous: button("Previous"),
         next: button("Next"),
