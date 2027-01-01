@@ -7,6 +7,7 @@ import {
     songButton,
     startSong,
 } from "./fixtures/player";
+import { drag } from "./fixtures/touch";
 
 test.use(devices["Pixel 7"]);
 
@@ -30,32 +31,6 @@ function mobilePlayer(page: Page) {
         queue: full.getByRole("button", { name: "Queue" }),
         seek: full.getByRole("group", { name: "Seek" }).getByRole("slider"),
     };
-}
-
-type Point = { x: number; y: number };
-
-// Playwright can only tap, so drags are sent to Chromium as real touch input.
-async function drag(page: Page, from: Point, to: Point) {
-    const client = await page.context().newCDPSession(page);
-    const steps = 10;
-    await client.send("Input.dispatchTouchEvent", {
-        type: "touchStart",
-        touchPoints: [from],
-    });
-    for (let step = 1; step <= steps; step++)
-        await client.send("Input.dispatchTouchEvent", {
-            type: "touchMove",
-            touchPoints: [
-                {
-                    x: from.x + ((to.x - from.x) * step) / steps,
-                    y: from.y + ((to.y - from.y) * step) / steps,
-                },
-            ],
-        });
-    await client.send("Input.dispatchTouchEvent", {
-        type: "touchEnd",
-        touchPoints: [],
-    });
 }
 
 async function box(locator: ReturnType<Page["locator"]>) {
