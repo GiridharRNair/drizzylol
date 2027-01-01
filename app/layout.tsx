@@ -3,6 +3,7 @@ import { Figtree } from "next/font/google";
 import { preconnect } from "react-dom";
 import "./globals.css";
 import { AppSidebar } from "@/components/app-sidebar";
+import { NewPlaylistDialog } from "@/components/new-playlist-dialog";
 import { PlayerDock } from "@/components/player-bar";
 import { PlayerProvider } from "@/components/player-provider";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                                         <PlayerDock />
                                     </div>
                                 </SidebarInset>
+                                <NewPlaylistDialog />
                             </SidebarProvider>
                         </ViewProvider>
                     </PlayerProvider>

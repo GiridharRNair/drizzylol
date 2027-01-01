@@ -1,9 +1,12 @@
 "use client";
 
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LibraryIcon } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { LibraryIcon, ListMusicIcon, PlusIcon } from "lucide-react";
+import { IconSquare } from "@/components/icon-square";
+import { openNewPlaylist } from "@/components/new-playlist-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import {
     Sidebar,
@@ -15,9 +18,11 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from "@/components/ui/sidebar";
+import { usePlaylists } from "@/hooks/use-playlists";
 import { eraImage } from "@/lib/era-image";
 import { ERAS } from "@/lib/eras";
 import { DISCORD, FEEDBACK_FORM } from "@/lib/links";
+import { playlistHref } from "@/lib/playlists";
 import { cn } from "@/lib/utils";
 
 const SQUARE = "size-9 shrink-0 rounded-[6px]";
@@ -35,6 +40,28 @@ function Count({ children }: { children: number }) {
             {children}
         </span>
     );
+}
+
+function PlaylistLinks({ onNavigate }: { onNavigate: () => void }) {
+    const playlists = usePlaylists();
+    const pathname = usePathname();
+    const openId = useSearchParams().get("id");
+
+    return playlists.map(({ id, name }) => (
+        <SidebarMenuItem key={id}>
+            <SidebarMenuButton
+                size="lg"
+                className={BUTTON}
+                isActive={pathname === "/playlists" && id === openId}
+                render={<Link href={playlistHref(id)} onClick={onNavigate} />}
+            >
+                <IconSquare>
+                    <ListMusicIcon />
+                </IconSquare>
+                <span className="truncate">{name}</span>
+            </SidebarMenuButton>
+        </SidebarMenuItem>
+    ));
 }
 
 export function AppSidebar({ counts }: { counts: Record<string, number> }) {
@@ -55,16 +82,34 @@ export function AppSidebar({ counts }: { counts: Record<string, number> }) {
                                 isActive={pathname === "/"}
                                 render={<Link href="/" onClick={close} />}
                             >
-                                <span
-                                    className={cn(
-                                        SQUARE,
-                                        "flex items-center justify-center bg-sidebar-accent",
-                                    )}
-                                >
+                                <IconSquare>
                                     <LibraryIcon />
-                                </span>
+                                </IconSquare>
                                 <span className="truncate">All songs</span>
                                 <Count>{total}</Count>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+                </SidebarGroup>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Playlists</SidebarGroupLabel>
+                    <SidebarMenu>
+                        <Suspense>
+                            <PlaylistLinks onNavigate={close} />
+                        </Suspense>
+                        <SidebarMenuItem>
+                            <SidebarMenuButton
+                                size="lg"
+                                className={BUTTON}
+                                onClick={() => {
+                                    close();
+                                    openNewPlaylist();
+                                }}
+                            >
+                                <IconSquare>
+                                    <PlusIcon />
+                                </IconSquare>
+                                <span className="truncate">New playlist</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     </SidebarMenu>
