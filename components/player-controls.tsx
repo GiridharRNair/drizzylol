@@ -52,7 +52,6 @@ export function PlayButton({
     );
 }
 
-// Shows that a button is on without relying on its color alone.
 function ActiveDot(props: React.ComponentProps<"span">) {
     return (
         <span
