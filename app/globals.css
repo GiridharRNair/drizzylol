@@ -113,6 +113,9 @@
     }
     body {
         @apply bg-background text-foreground;
+        /* On iOS, drawer backdrops are absolute so they reach beneath Safari's toolbars.
+           This makes them as tall as the page, so they still cover the screen after scrolling. */
+        position: relative;
     }
     button:not(:disabled),
     [role="button"]:not(:disabled) {
