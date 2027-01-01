@@ -20,27 +20,12 @@ export function usePlaylists(): Playlist[] {
 }
 
 // Call after every change, so that one that couldn't be saved never goes unnoticed.
-export function announceChange(
-    saved: boolean,
-    message?: string,
-    undo?: () => void,
-) {
+export function announceChange(saved: boolean, message?: string) {
     if (!saved)
         toast.add({
             type: "error",
             title: "Couldn't save your playlists",
             description: "This change will be lost when you reload the page.",
         });
-    else if (message) {
-        const id = toast.add({
-            title: message,
-            actionProps: undo && {
-                children: "Undo",
-                onClick() {
-                    toast.close(id);
-                    undo();
-                },
-            },
-        });
-    }
+    else if (message) toast.add({ title: message });
 }

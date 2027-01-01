@@ -56,6 +56,19 @@ async function expectTitles(page: Page, names: string[]) {
     await expect.poll(() => titles(page)).toEqual(names);
 }
 
+// Right now, without waiting, because messages go away by themselves.
+function toastCount(page: Page) {
+    return page.locator('[data-slot="toast"]').count();
+}
+
+function fillStorage(page: Page) {
+    return page.evaluate(() => {
+        Storage.prototype.setItem = () => {
+            throw new DOMException("Full", "QuotaExceededError");
+        };
+    });
+}
+
 test.beforeEach(({ page }) => stubAudio(page));
 
 test.describe("on a desktop", () => {
@@ -244,16 +257,15 @@ test.describe("on a desktop", () => {
         });
     });
 
-    test("a song can be removed from its menu, and put back where it was", async ({
+    test("a song can be removed from its menu, without a message", async ({
         page,
     }) => {
-        const names = await openGym(page);
-        const [a, b, c, d, e] = names;
+        const [a, , c, d, e] = await openGym(page);
         await startSong(page, 0);
         await openMenu(page, 1);
         await page.getByRole("menuitem", { name: REMOVE }).click();
-        await expect(toast(page, "Removed from Gym")).toBeVisible();
         await expectTitles(page, [a, c, d, e]);
+        expect(await toastCount(page)).toBe(0);
         await expect(
             page
                 .getByRole("main")
@@ -263,12 +275,8 @@ test.describe("on a desktop", () => {
         ).toBeFocused();
         expect((await upNext(page)).rest).toEqual([c, d, e]);
 
-        await page.getByRole("button", { name: "Undo" }).click();
-        await expect(toast(page, "Removed from Gym")).toHaveCount(0);
-        await expectTitles(page, names);
-        expect((await upNext(page)).rest).toEqual([b, c, d, e]);
         await page.reload();
-        await expectTitles(page, names);
+        await expectTitles(page, [a, c, d, e]);
     });
 
     test("songs can't be removed from an era", async ({ page }) => {
@@ -286,11 +294,7 @@ test.describe("on a desktop", () => {
         page,
     }) => {
         const [a, b, c] = await openGym(page, 3);
-        await page.evaluate(() => {
-            Storage.prototype.setItem = () => {
-                throw new DOMException("Full", "QuotaExceededError");
-            };
-        });
+        await fillStorage(page);
         await openEditPanel(page);
         const { panel, handles } = editPanel(page);
         await expect(panel.getByRole("alert")).toHaveCount(0);
@@ -299,6 +303,17 @@ test.describe("on a desktop", () => {
         await closeEditPanel(page);
         await expect(toast(page, NOT_SAVED)).toBeVisible();
         await expectTitles(page, [b, a, c]);
+    });
+
+    test("people are still told when removing a song from its menu isn't saved", async ({
+        page,
+    }) => {
+        const [a, , c] = await openGym(page, 3);
+        await fillStorage(page);
+        await openMenu(page, 1);
+        await page.getByRole("menuitem", { name: REMOVE }).click();
+        await expect(toast(page, NOT_SAVED)).toBeVisible();
+        await expectTitles(page, [a, c]);
     });
 });
 
@@ -342,15 +357,14 @@ test.describe("on a phone", () => {
         await expectTitles(page, [b, a]);
     });
 
-    test("a song can be removed from its drawer, and put back", async ({
+    test("a song can be removed from its drawer, without a message", async ({
         page,
     }) => {
-        const names = await openGym(page, 3);
+        const [a, , c] = await openGym(page, 3);
         await openMenu(page, 1);
         await page.getByRole("button", { name: REMOVE }).tap();
         await expect(page.locator('[data-slot="drawer-popup"]')).toHaveCount(0);
-        await expectTitles(page, [names[0], names[2]]);
-        await page.getByRole("button", { name: "Undo" }).tap();
-        await expectTitles(page, names);
+        await expectTitles(page, [a, c]);
+        expect(await toastCount(page)).toBe(0);
     });
 });

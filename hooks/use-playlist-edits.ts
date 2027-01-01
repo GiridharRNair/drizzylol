@@ -23,8 +23,8 @@ export function usePlaylistEdits() {
     return {
         rename: (id: string, name: string) =>
             follow(id, playlistStore.rename(id, name)),
-        addSong: (id: string, song: Track, index?: number) =>
-            follow(id, playlistStore.addSong(id, song.id, index), [song]),
+        addSong: (id: string, song: Track) =>
+            follow(id, playlistStore.addSong(id, song.id), [song]),
         removeSong: (id: string, song: Track) =>
             follow(id, playlistStore.removeSong(id, song.id)),
         reorder: (id: string, songs: Track[]) =>
